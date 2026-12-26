@@ -27,15 +27,31 @@ Status: tested on three companies on 2026-12-26. Not passed yet: the owner still
 - Ideas describe the company's internal work as if it were known. They must say that this is an assumption.
 - A real overload is a 503 with `retry-after: 30`. Two resends were often not enough.
 
+- The time limit did not hold: with 60 seconds per call, one company still took 225 seconds. Task 6 must enforce its own limit instead of relying on the package.
+- Some models write special hyphens, which made real quotes look invented. The quote check now has to treat all hyphens alike (Task 3).
+- The "customers" and "product" agents often choose the same problem. The new Critic rule catches it, but costs a retry.
+
 ## Results
+
+Three companies, one run each, so these are impressions rather than a benchmark. Ideas ran without a Critic.
+
+| Model | Real quotes | Finished ideas | Time per company | Ideas |
+|---|---|---|---|---|
+| `gemini-4-hydrogen` | 33 of 33 | 6 of 12 | 53 to 466 s | Best: specific and grounded |
+| `gemini-3.6-flash` | 24 of 24 | 8 of 9 | 52 to 225 s | Specific, with some repeats |
+| `gemini-3.8-flash` | 16 of 16 | 3 of 9 | Mostly overloaded | Specific, with some repeats |
+| Groq `qwen/qwen3.8-27b` | 21 of 23 | 9 of 9 | 48 to 90 s | Weaker: general, sometimes cut off or incorrect |
+| Groq `openai/gpt-oss-120b` | 18 of 24 | 9 of 9 | 47 to 70 s | Weaker: general, some already offered |
+
+Hydrogen includes a second adesso run. Its ideas all timed out at a shorter limit.
+Groq allows 8,000 tokens a minute, so its models read 14,000 characters in total instead of up to 48,000. That may explain part of the difference.
 
 | Check | Needed | Result |
 |---|---|---|
-| Free limits, from the owner's AI Studio page | At least 3 full runs a day (39 calls) | Not known yet |
-| Quotes found on the page | At least 80% | 41 of 41 |
+| Free limits, from the owner's AI Studio page | At least 3 full runs a day (39 calls) | Not known yet; no daily limit reached during the test |
+| Quotes found on the page | At least 80% | Passed for Gemini (73 of 73) and Qwen (91%), not for gpt-oss (75%) |
 | Useful and not obvious | At least 1 idea per company | Waiting for the owner |
 
-| Model | Finished ideas | Speed |
-|---|---|---|
-| `gemini-3.8-flash` | 3 of 9. One company failed at the ideas, another never got an analysis | Mostly overloaded (503) |
-| `gemini-4-hydrogen` | 6 of 9; the other 3 timed out after 3 minutes | 53 to 466 seconds for 4 calls |
+## Proposal
+
+Use `gemini-3.6-flash` first and Qwen on Groq when Gemini is busy or too slow. Waiting for the owner's decision.

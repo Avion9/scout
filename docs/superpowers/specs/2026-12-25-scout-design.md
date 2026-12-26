@@ -171,7 +171,9 @@ The **Critic accepts** an idea only if it:
 1. would not fit an unrelated company unchanged;
 2. follows from the evidence it cites;
 3. isn't something the company already offers;
-4. can be built as a small first version.
+4. can be built as a small first version;
+5. isn't nearly the same as another idea in the run (keep the stronger one);
+6. doesn't build on a security incident, legal trouble or a named private person.
 
 "Likely problems" are inferences and are always labelled that way on screen.
 
