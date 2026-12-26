@@ -168,7 +168,7 @@ The orchestrator is ordinary async code: `await` for steps, `Promise.allSettled`
 The **Architect defines the API list first**. Otherwise two planners working in parallel would invent different ones.
 
 The **Critic accepts** an idea only if it:
-1. would not fit an unrelated company unchanged;
+1. is specific to this company, not something any other company could use just as well;
 2. follows from the evidence it cites;
 3. isn't something the company already offers;
 4. can be built as a small first version;

@@ -40,14 +40,14 @@ Leave out security incidents, legal trouble and named private people.
 Then name 4 to 6 likely problems. These are guesses: tie each to the quotes that suggest it, using their position in your quotes list, starting at 1.`
 const ideaRules = (focus: string) => `You suggest one software project to a company. Your focus: ${focus}
 The idea must:
-1. not fit an unrelated company unchanged;
+1. be specific to this company, not something any other company could use just as well;
 2. follow from the evidence you cite, by its ID;
 3. not be something the company already offers;
 4. be possible as a small first version by one engineer in a few weeks.
 Don't suggest a general chatbot, dashboard or website redesign. Name the exact moment that gets better, and for whom. Say "probably" when you guess how the company works internally. Don't invent numbers or facts.
 Use plain English. The title has at most 6 words. Problem, solution and benefit have at most 2 short sentences each, and never mention evidence IDs.`
 const CRITIC = `You decide which project ideas are good enough to show. Accept an idea only if it:
-1. would not fit an unrelated company unchanged;
+1. is specific to this company. Reject a generic idea that any other company could use just as well;
 2. follows from the evidence it cites;
 3. isn't something the company already offers;
 4. can be built as a small first version;
