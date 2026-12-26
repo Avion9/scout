@@ -421,7 +421,7 @@ it('never shows the key', …)                           // SDK error containing
 ```
 
 - [ ] **Step 2: Run** `npm test`. Expected: FAIL, `model.ts` not found.
-- [ ] **Step 3: Implement.** The 60 seconds start when the call gets its place, and each resend gets its own 60. A call gives up its place while it waits. `createGeminiSend` follows `docs/model-check.md`, turns off the package's own resends, and maps errors to `SendError` with fixed messages, never the package's text.
+- [ ] **Step 3: Implement.** The 60 seconds start when the call gets its place, and each resend gets its own 60. A call gives up its place while it waits. `createGeminiSend` follows `docs/model-check.md`, sends `store: false` so Google doesn't keep the request for later retrieval, turns off the package's own resends, and maps errors to `SendError` with fixed messages, never the package's text.
 - [ ] **Step 4: Run** all three commands. Expected: pass.
 - [ ] **Step 5: Commit** `"Ask Gemini for checked answers within its limits"`.
 
