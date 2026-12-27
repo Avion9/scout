@@ -45,7 +45,7 @@ Blue, simple and a little futuristic (chosen by the owner). Every page is the sa
 ## Changes to the agents
 - Code saves the text around each checked quote, up to about 200 characters on each side, cut at line or sentence ends. No AI is involved.
 - The Critic gets that text too. On Basic-Fit, the sentence after the freeze quote says freezing is already sold as an extra, which the Critic never saw.
-- Analyst: adds an English translation to each quote that isn't in English. It is shown below the original as "Translated by AI", without highlighting, because code can only check the original.
+- Analyst: adds an English translation to each quote that isn't in English. The panel shows it first and says it was translated by AI. Only the original is highlighted, because code can only check the original.
 - Idea agents write for people without technical knowledge: a short name (at most 2 words), a title that says what people can do (at most 7 words), "today" and "with this idea" (at most 2 short sentences each).
 - Architect: adds 3 or 4 plain steps that show how it works, three plain descriptions of what needs to be built, and what the company would need to provide.
 - Saved runs without translations or surrounding text still open and show the quote only.
@@ -57,4 +57,4 @@ Accounts, comparing ideas, export, a light/dark switch, and the Researcher's loo
 - All four screens work on a computer and at 360 px wide, in light and dark, with the keyboard only.
 - Text has a contrast of at least 4.5:1.
 - Saved runs open, and one new run shows translated quotes.
-- Automated tests cover the text around a quote, translated and older quotes, second-try labels, and opening an idea by its address.
+- Automated tests cover the text around a quote, translated and older quotes, second-try labels, the two start questions, and opening an idea by its address.
