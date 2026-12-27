@@ -11,9 +11,9 @@ The prototype works, but the timeline takes the best spot, ideas are walls of te
 - C. Ideas side by side: quick to compare, with little room for proof.
 
 ## Screens
-1. **Start.** On the left: headline, one line of explanation, company name, website, "Find ideas". On the right: a real passage from a finished run with its highlighted quote, and the idea that came from it. Without a finished run, the right side is left out. Finished companies are listed below.
-2. **Agents working.** The timeline fills the page: one row per agent, so parallel work is visible. Below it, one line says what is happening now. Second tries get their own label, never cut off.
-3. **Ideas.** The timeline shrinks to one line ("6 agents finished in 2 min 40 s") that opens again on click. Ideas are listed on the left, with rejected ideas below them. The chosen idea is on the right: title, problem, solution, the passage behind it, "See how to build it". The first accepted idea is open at the start. Choosing a rejected idea shows why the Critic rejected it.
+1. **Start.** The headline is the form: "What could you build for [company] at [website]?", with the two gaps in highlighter yellow. Long names and addresses shrink the sentence so they stay readable. Finished companies are listed at the bottom.
+2. **Agents working.** A large headline says what is happening now. Below it, the timeline has one row per agent, so parallel work is visible. Results stand beside the agent's name, never inside a bar. Second tries get their own label, never cut off.
+3. **Ideas.** The timeline becomes one link ("See how 6 agents worked for 2 min 40 s") that opens it again. Ideas are listed on the left, with rejected ideas below them. The chosen idea is on the right, on one large sheet that its name in the list flows into: title, problem, solution, the passage behind it, "See how to build it". The first accepted idea is open at the start. Choosing a rejected idea shows why the Critic rejected it.
 4. **Blueprint.** Opens on the right, with the idea list still on the left. It keeps its six tabs and the diagram. While it is being made, its three agents appear there.
 
 On phones, the list is its own page. Choosing an idea opens it, with a link back to the list.
@@ -21,27 +21,23 @@ On phones, the list is its own page. Choosing an idea opens it, with a link back
 Each idea and blueprint has its own address, so the browser's back button and shared links work.
 
 ## Look
-Someone reading a company's website with a yellow highlighter. In three words: curious, exact, plain-spoken.
+Someone reading a company's website with a yellow highlighter. **Yellow always belongs to the company:** its name, its address and its own words. In results, yellow means the code found those exact words on the page.
 
-**The one bright thing on each screen is the passage:** the real text around a quote, taken from the company's page, with the quote highlighted. Everything around it stays quiet. A highlighted quote always means the code found it on the page.
+There are only three colors: navy ink, highlighter yellow and pale mist.
 
 | Use | Light | Dark |
 |---|---|---|
-| Page | `#FFFFFF` | `#141517` |
-| List, panels and passages | `#F4F5F5` | `#232527` |
-| Finished agents | `#DCDEDF` | `#3A3D40` |
-| Text | `#1A1C1E` | `#EDEEEE` |
-| Quiet text | `#5C6063` | `#A3A6A9` |
-| Blue: main button, links, agents at work | `#1F55C4` | `#7DB0F5` |
-| Highlighter: checked quotes only | `#FFE45C` | `#FFE45C` with dark text |
+| Page | `#FFFFFF` | `#0F1B2A` |
+| Sheet and timeline | `#E6EDF3` | `#1B2B3E` |
+| Passages and diagram parts | `#FFFFFF` | `#2A3D53` |
+| Text, main button, agents at work | `#0E1B2C` | `#EDF2F6` |
+| Quiet text | `#4C5D6E` | `#A9B8C6` |
+| Finished agents | `#B9C8D5` | `#48607A` |
+| Highlighter | `#FFE53B` | `#FFE53B` with dark text |
 
-- Blue marks what is active. In the timeline, only agents that are working now are blue; finished ones turn grey.
-- Spacing uses multiples of 4 px. List rows are 36 px tall, 44 px on phones. The list is 240 px wide.
-- Corners: 8 px for buttons, fields and rows, 12 px for passages. No shadows or gradients.
-- Text sizes: 14, 16, 20, 32 and 56 px (40 px for the headline on phones). Weights: 400 and 500 only. Times use equal-width digits.
-- No icons except the small arrow that opens the timeline.
-- Font: Schibsted Grotesk, a free font made for reading news. It is installed with the project (`@fontsource-variable/schibsted-grotesk`), so visitors' browsers never contact a font service.
-- Motion: the timeline shrinks into its one line, and the right side fades when the idea changes. Both take about 200 ms, and neither runs when someone has asked for less motion.
+- Font: Mona Sans, a free font by GitHub. Headlines use its wide cut at weight 600, and reading text its normal cut at 400. It is installed with the project (`@fontsource-variable/mona-sans`), so visitors' browsers never contact a font service.
+- Corners say what something is: 36 px for the sheet, 28 px for passages, 20 px for diagram parts, fully round for buttons. No shadows, gradients or icons.
+- Motion: moving between screens is one short transition, at most 450 ms. It does not run when someone has asked for less motion.
 - Light or dark follows the person's device.
 
 ## Changes to the agents
