@@ -16,6 +16,8 @@ function within<T>(work: Promise<T>, ms: number, signal: AbortSignal): Promise<T
     work.then(resolve, reject).finally(() => clearTimeout(timer))
   })
 }
+/** Both free plans have a daily limit, and its answer says how many seconds to wait. */
+export const limitMessage = (seconds: number) => `The free AI limit is used up. Try again in about ${seconds < 5400 ? `${Math.ceil(seconds / 60)} minutes` : `${Math.round(seconds / 3600)} hours`}.`
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
 export function createAsk(geminiKey?: string, groqKey?: string): Ask {
@@ -30,7 +32,7 @@ export function createAsk(geminiKey?: string, groqKey?: string): Ask {
     return { text: answer.output_text ?? '', tokens: answer.usage?.total_tokens ?? 0 }
   }
 
-  async function askQwen(system: string, input: string, schema: object, signal: AbortSignal): Promise<Raw> {
+  async function askQwen(system: string, input: string, schema: object, signal: AbortSignal, onWait: () => void): Promise<Raw> {
     for (let attempt = 1; ; attempt++) {
       const response = await within(fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST', signal, headers: { authorization: `Bearer ${groqKey}`, 'content-type': 'application/json' },
@@ -40,7 +42,9 @@ export function createAsk(geminiKey?: string, groqKey?: string): Ask {
       const body = await response.json() as { choices?: { message: { content: string } }[]; usage?: { total_tokens: number } }
       if (response.ok) return { text: body.choices?.[0]?.message.content ?? '', tokens: body.usage?.total_tokens ?? 0 }
       const wait = Number(response.headers.get('retry-after') ?? 15)
-      if (response.status !== 429 || attempt >= 5 || wait > 60) throw new Error(`Qwen answered ${response.status}`)
+      if (response.status === 429 && wait > 60) throw new Error(limitMessage(wait))
+      if (response.status !== 429 || attempt >= 8) throw new Error(`Qwen answered ${response.status}`)
+      onWait()
       await within(pause(wait * 1000 + 300), 70_000, signal)
     }
   }
@@ -57,8 +61,10 @@ export function createAsk(geminiKey?: string, groqKey?: string): Ask {
       if (useGemini) {
         try { raw = await askGemini(system + note, JSON.stringify(data), jsonSchema, signal) } catch (error) {
           signal.throwIfAborted()
-          if (!groqKey) throw new Error('Gemini is busy or too slow right now.')
-          onSwitch?.((error as Error).message === 'too slow' ? 'Gemini was too slow' : 'Gemini was busy')
+          const { status, headers, message } = error as { status?: number; headers?: Headers; message: string }
+          const wait = status === 429 ? Number(headers?.get('retry-after')) || 0 : 0
+          if (!groqKey) throw new Error(wait > 60 ? limitMessage(wait) : 'Gemini is busy or too slow right now.')
+          onSwitch?.(message === 'too slow' ? 'Gemini was too slow, asking Qwen' : wait > 60 ? 'Gemini’s free limit is used up, asking Qwen' : 'Gemini was busy, asking Qwen')
           useGemini = false
           attempt--
           continue
@@ -67,7 +73,7 @@ export function createAsk(geminiKey?: string, groqKey?: string): Ask {
         if (!groqKey) throw new Error('No API key found in .env.')
         // Groq allows 8,000 tokens a minute, so send it less page text.
         const short = JSON.stringify(data, (key, value) => key === 'text' && typeof value === 'string' && value.length > 2400 ? value.slice(0, 2400) : value)
-        raw = await askQwen(system + note, short, jsonSchema, signal)
+        raw = await askQwen(system + note, short, jsonSchema, signal, () => onSwitch?.('Waiting for Qwen’s free limit'))
       }
       tokens += raw.tokens
       let problem: string

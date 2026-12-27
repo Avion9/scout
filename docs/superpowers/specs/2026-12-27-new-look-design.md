@@ -1,6 +1,6 @@
 # Scout: new look
 
-Status: waiting for approval. Applies to the prototype first; the real app then follows it. It replaces the screen descriptions and colors in `2026-12-25-scout-design.md`.
+Status: approved by the owner and built into `prototype/` on 2026-12-27. It replaces the screen descriptions and colors in `2026-12-25-scout-design.md`.
 
 ## Why
 The prototype works, but the timeline takes the best spot, ideas are walls of text, some labels are cut off, and German quotes aren't explained. The new look should feel modern, be easy to read, and still show employers how the agents work together.
@@ -24,6 +24,8 @@ The prototype works, but the timeline takes the best spot, ideas are walls of te
 On phones, the ideas are buttons above the text, and the steps run from top to bottom.
 
 Each idea and blueprint has its own address, so the browser's back button and shared links work.
+
+When something goes wrong, one message in the middle of the page says what happened and what to do next. If a website can't be read, people can paste its text, and the agents work from that.
 
 ## Look
 Black, white and glass, simple and a little futuristic (chosen by the owner over blue). Greys are only for shading and quiet text. Glass boxes are see-through, blur what is behind them and have a thin bright edge. The planet gives the glass something to blur. What matters most has the opposite color of the page. Everyone must understand the pages without technical knowledge; technical words appear only in the Technical view. The highlight (opposite colors) marks only words the code found on the company's page.

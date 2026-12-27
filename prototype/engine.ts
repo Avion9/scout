@@ -4,20 +4,22 @@ import type { Ask } from './models.ts'
 import type { Load, Page } from './site.ts'
 
 export type Emit = (event: { type: string; [key: string]: unknown }) => void
-export interface Evidence { id: string; pageUrl: string; quote: string }
-export interface Idea { id: string; angle: string; title: string; problem: string; solution: string; benefit: string; evidenceIds: string[] }
+/** before and after are the text around the quote on the page; english is the AI's translation, empty when the quote is English. */
+export interface Evidence { id: string; pageUrl: string; quote: string; before: string; after: string; english: string }
+export interface Idea { id: string; angle: string; name: string; title: string; today: string; withIdea: string; how: string; evidenceIds: string[] }
 interface Tools { ask: Ask; load: Load; emit: Emit; signal: AbortSignal }
 
 const Picks = z.object({ picks: z.array(z.object({ linkNumber: z.number().int(), reason: z.string() })) })
 const Analysis = z.object({
-  summary: z.string(), customers: z.array(z.string()), services: z.array(z.string()),
-  quotes: z.array(z.object({ pageNumber: z.number().int(), quote: z.string() })),
+  language: z.string(), summary: z.string(), customers: z.array(z.string()), services: z.array(z.string()),
+  quotes: z.array(z.object({ pageNumber: z.number().int(), quote: z.string(), english: z.string() })),
   likelyProblems: z.array(z.object({ text: z.string(), quoteNumbers: z.array(z.number().int()) })),
 })
-const IdeaAnswer = z.object({ title: z.string(), problem: z.string(), solution: z.string(), benefit: z.string(), evidenceIds: z.array(z.string()) })
+const IdeaAnswer = z.object({ name: z.string(), title: z.string(), today: z.string(), withIdea: z.string(), how: z.string(), evidenceIds: z.array(z.string()) })
 const Verdicts = z.object({ verdicts: z.array(z.object({ ideaId: z.string(), accepted: z.boolean(), reason: z.string() })) })
 const Architecture = z.object({
   summary: z.string(),
+  plain: z.object({ steps: z.array(z.string()), see: z.string(), behind: z.string(), saved: z.string(), needs: z.string() }),
   stack: z.array(z.object({ layer: z.string(), choice: z.string(), reason: z.string(), alternative: z.string() })),
   components: z.array(z.object({ id: z.string(), name: z.string(), kind: z.enum(['client', 'server', 'data', 'external']), purpose: z.string() })),
   connections: z.array(z.object({ from: z.string(), to: z.string(), label: z.string() })),
@@ -36,28 +38,40 @@ Pick 5 links by number. Prefer pages about services, how things work, help, pric
 const ANALYST = `You study a company through its own website, so that a software engineer can suggest a project to it.
 Write in plain English. Describe in two sentences what the company does and for whom.
 Collect about 8 quotes that reveal how it works, what it promises, or where effort, cost or friction is likely. Copy each one word for word, in its original language, 20 to 200 characters, from a single sentence. Avoid slogans. pageNumber is the number of the page it is on. Use at least 3 different pages when you can.
+For each quote, english is a faithful English translation, or an empty string when the quote is already English. language is the two-letter code of the language of the quotes, such as en or de.
 Leave out security incidents, legal trouble and named private people.
 Then name 4 to 6 likely problems. These are guesses: tie each to the quotes that suggest it, using their position in your quotes list, starting at 1.`
 const ideaRules = (focus: string) => `You suggest one software project to a company. Your focus: ${focus}
 The idea must:
-1. be specific to this company, not something any other company could use just as well;
+1. grow out of what this company does, offers or says, so it would make no sense for a company in a completely different business;
 2. follow from the evidence you cite, by its ID;
 3. not be something the company already offers;
 4. be possible as a small first version by one engineer in a few weeks.
 Don't suggest a general chatbot, dashboard or website redesign. Name the exact moment that gets better, and for whom. Say "probably" when you guess how the company works internally. Don't invent numbers or facts.
-Use plain English. The title has at most 6 words. Problem, solution and benefit have at most 2 short sentences each, and never mention evidence IDs.`
+Write for someone without technical knowledge, in plain English with short, everyday words. No technical terms and no evidence IDs, except that how may be technical.
+name: 1 or 2 words that label the idea, such as "Longer pauses".
+title: what people can do with it, at most 7 words, starting with a verb, such as "Pause your membership for longer".
+today: what is difficult now and for whom, at most 2 short sentences, 30 words in total.
+withIdea: what gets better, at most 2 short sentences, 30 words in total.
+how: 1 or 2 sentences for an engineer about what the software does.`
 const CRITIC = `You decide which project ideas are good enough to show. Accept an idea only if it:
-1. is specific to this company. Reject a generic idea that any other company could use just as well;
+1. grows out of what this company does, offers or says. It is fine if similar companies could use it too. Reject it only if it would fit a company in a completely different business just as well;
 2. follows from the evidence it cites;
-3. isn't something the company already offers;
+3. isn't something the company already offers. Each quote comes with the text before and after it on the page: check there too;
 4. can be built as a small first version;
 5. isn't nearly the same as another idea, including the ones already accepted (keep the stronger one);
 6. doesn't build on a security incident, legal trouble or a named private person.
-Reject when unsure. Give exactly one verdict per idea. The reason is one plain sentence of at most 25 words about this idea, without IDs or rule numbers.`
+For rule 3, reject only if the quotes or the profile show that the company already offers this same thing, not just something related. A guess about internal work that says "probably" is fine when a quote suggests it. Give exactly one verdict per idea. The reason is one plain sentence of at most 25 words about this idea, without IDs or rule numbers.`
 const ARCHITECT = `You design a small first version of a software project that one engineer can build in a few weeks.
 Choose the tech stack that fits this project, not a default one: 4 to 6 layers. Each reason is one full sentence about why it suits this project in particular, and each alternative is one real technology for the same job.
 List 5 to 8 components: client (what people use), server, data (storage) and external (other systems). Use short lowercase IDs. Connect them with labels of at most 5 words that say what is sent.
 Define the 3 to 6 API calls that the frontend and backend share. Then give 5 to 7 build steps, in order.
+plain explains the project to someone without technical knowledge, in everyday words:
+- steps: 3 or 4 steps that show how it works from the first tap to the result, at most 12 words each, without numbers in front;
+- see: what people see on the screen, one short sentence;
+- behind: what happens behind the scenes, one short sentence;
+- saved: what gets saved, one short sentence;
+- needs: what the company would need to provide or connect, one short sentence.
 The summary has 2 or 3 sentences: what the first version does and for whom, then what must be confirmed with the company.
 Treat the company's internal systems as unknown and show them as external. Use plain English and short sentences.`
 const FRONTEND = `You plan the screens for this project. Use only the API calls you are given, by ID.
@@ -71,20 +85,53 @@ export const FOCUS = {
   product: { name: 'Idea: new offer', text: 'a small new product or service it could charge for separately. It must not simply fix a step in the current process.' },
 } as const
 
-const clean = (text: string) => text.normalize('NFKC').toLowerCase().replace(/[“”„«»]/g, '"').replace(/[‘’‚]/g, "'")
-  .replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim()
+const same: Record<string, string> = { '“': '"', '”': '"', '„': '"', '«': '"', '»': '"', '‘': "'", '’': "'", '‚': "'", '\u2212': '-', '\u00ad': '' }
+/** Text in a form that can be compared, with the original position of every character. */
+function comparable(text: string) {
+  const chars: string[] = [], at: number[] = []
+  let position = 0
+  for (const char of text) {
+    const plain = /\s/.test(char) ? (chars.at(-1) === ' ' ? '' : ' ') : same[char] ?? (/[\u2010-\u2015]/.test(char) ? '-' : char.toLowerCase())
+    for (const unit of plain.split('')) { chars.push(unit); at.push(position) }
+    position += char.length
+  }
+  at.push(position)
+  return { text: chars.join(''), at }
+}
+
+/** Finds a quote on a page, with up to 200 characters around it from the same paragraph, cut at a sentence or word. */
+export function locate(pageText: string, quote: string) {
+  const raw = pageText.normalize('NFKC'), page = comparable(raw), wanted = comparable(quote.normalize('NFKC')).text.trim()
+  const found = wanted.length < 20 ? -1 : page.text.indexOf(wanted)
+  if (found < 0) return null
+  let start = page.at[found], end = page.at[found + wanted.length - 1] + 1
+  // Models sometimes stop in the middle of a word.
+  while (start > 0 && /[\p{L}\p{N}]{2}/u.test(raw.slice(start - 1, start + 1))) start--
+  while (end < raw.length && /[\p{L}\p{N}]{2}/u.test(raw.slice(end - 1, end + 1))) end++
+  const lineEnd = raw.indexOf('\n', end)
+  let before = raw.slice(raw.lastIndexOf('\n', start - 1) + 1, start), after = raw.slice(end, lineEnd < 0 ? undefined : lineEnd)
+  if (before.length > 200) before = before.slice(-200).replace(/^(.*?[.!?]\s+|\S*\s+)/, '')
+  if (after.length > 200) { const cut = after.slice(0, 200); after = /^.*[.!?](?=\s)/s.exec(cut)?.[0] ?? cut.replace(/\s+\S*$/, '') }
+  return { quote: raw.slice(start, end), before, after }
+}
 
 /** The AI never vouches for its own quotes: each one must be on the page it names. */
-export function realQuotes(quotes: { pageNumber: number; quote: string }[], pages: Page[]) {
+export function realQuotes(quotes: { pageNumber: number; quote: string; english?: string }[], pages: Page[]) {
   const evidence: Evidence[] = []
   const ids = new Map<number, string>()
-  quotes.forEach(({ pageNumber, quote }, i) => {
-    const page = pages[pageNumber - 1]
-    if (!page || clean(quote).length < 20 || !clean(page.text).includes(clean(quote))) return
+  quotes.forEach(({ pageNumber, quote, english }, i) => {
+    const page = pages[pageNumber - 1], place = page && locate(page.text, quote)
+    if (!place) return
     ids.set(i + 1, `e${evidence.length + 1}`)
-    evidence.push({ id: `e${evidence.length + 1}`, pageUrl: page.url, quote })
+    evidence.push({ id: `e${evidence.length + 1}`, pageUrl: page.url, ...place, english: english?.trim() === quote.trim() ? '' : english?.trim() ?? '' })
   })
   return { evidence, ids, removed: quotes.length - evidence.length }
+}
+
+/** The screen shows one idea in two small boxes, so long answers go back to the agent. */
+const tooLong = (idea: z.infer<typeof IdeaAnswer>) => {
+  const [field] = Object.entries({ name: 28, title: 70, today: 260, withIdea: 260 }).find(([key, most]) => idea[key as 'name'].length > most) ?? []
+  return field ? `${field} is too long. Keep to the limits.` : null
 }
 
 let calls = 0
@@ -131,7 +178,7 @@ async function research(tools: Tools, company: string, url: string) {
   }, (value) => { const { evidence, removed } = realQuotes(value.quotes, pages); return `${count(evidence.length, 'real quote')}${removed ? `, ${removed} removed` : ''}` })
   const { evidence, ids, removed } = realQuotes(analysis.quotes, pages)
   const profile = {
-    summary: analysis.summary, customers: analysis.customers, services: analysis.services,
+    language: analysis.language, summary: analysis.summary, customers: analysis.customers, services: analysis.services,
     likelyProblems: analysis.likelyProblems.map(({ text, quoteNumbers }) => ({ text, evidenceIds: quoteNumbers.flatMap((n) => ids.get(n) ?? []) })).filter((problem) => problem.evidenceIds.length),
   }
   emit({ type: 'quotes.checked', kept: evidence.length, removed })
@@ -141,7 +188,7 @@ async function research(tools: Tools, company: string, url: string) {
     const answer = await work(tools, FOCUS[angle].name, {
       instructions: ideaRules(FOCUS[angle].text) + (rejected ? '\nYour last idea was rejected. Suggest a clearly different one that avoids the reason given.' : ''),
       data: { company, profile, evidence, rejected }, schema: IdeaAnswer,
-      check: (value) => !value.evidenceIds.length || value.evidenceIds.some((id) => !evidence.some((item) => item.id === id)) ? 'Cite at least one evidence ID from the list, and no others.' : null,
+      check: (value) => !value.evidenceIds.length || value.evidenceIds.some((id) => !evidence.some((item) => item.id === id)) ? 'Cite at least one evidence ID from the list, and no others.' : tooLong(value),
     }, (value) => value.title, { attempt })
     const idea = { id: `${angle}-${attempt}`, angle, ...answer }
     emit({ type: 'idea.proposed', idea, attempt })
@@ -160,8 +207,9 @@ async function research(tools: Tools, company: string, url: string) {
   }
   const finished = <T>(results: PromiseSettledResult<T>[]) => { signal.throwIfAborted(); return results.flatMap((result) => result.status === 'fulfilled' ? [result.value] : []) }
 
-  const first = finished(await Promise.allSettled((Object.keys(FOCUS) as (keyof typeof FOCUS)[]).map((angle) => suggest(angle, 1))))
-  if (!first.length) throw new Error('None of the idea agents gave a usable answer.')
+  const tries = await Promise.allSettled((Object.keys(FOCUS) as (keyof typeof FOCUS)[]).map((angle) => suggest(angle, 1)))
+  const first = finished(tries)
+  if (!first.length) throw (tries[0] as PromiseRejectedResult).reason
   const judged = await judge(first, 1)
   const accepted = judged.filter((item) => item.accepted).map((item) => item.idea)
   const rejected = judged.filter((item) => !item.accepted)

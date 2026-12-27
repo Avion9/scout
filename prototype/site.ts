@@ -15,7 +15,13 @@ export function readAddress(input: string): string {
 const site = (url: string) => new URL(url).host.replace(/^www\./, '')
 
 export const load: Load = async (url, signal) => {
-  const response = await fetch(readAddress(url), { headers: { 'user-agent': 'Scout/1.0' }, signal: AbortSignal.any([signal, AbortSignal.timeout(12_000)]) })
+  const ask = (address: string) => fetch(address, { headers: { 'user-agent': 'Scout/1.0' }, signal: AbortSignal.any([signal, AbortSignal.timeout(12_000)]) })
+  const address = readAddress(url)
+  const response = await ask(address).catch((error) => {
+    // Some sites only exist with www in front.
+    if (error.cause?.code === 'ENOTFOUND' && !/\/\/www\./.test(address)) return ask(address.replace('//', '//www.'))
+    throw error
+  })
   if (!response.ok) throw new Error(response.status === 403 || response.status === 429 ? 'The site refuses automated readers.' : `The site answered with error ${response.status}.`)
   const $ = cheerio.load((await response.text()).slice(0, 2_000_000))
   const seen = new Set([response.url.replace(/\/$/, '')])

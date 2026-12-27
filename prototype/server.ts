@@ -1,8 +1,9 @@
 // PROTOTYPE: npm run prototype, then open http://localhost:4200
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { readdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { createServer, type ServerResponse } from 'node:http'
+import { pathToFileURL } from 'node:url'
 import { runBlueprint, runResearch, type Idea } from './engine.ts'
 import { createAsk } from './models.ts'
 import { load, readAddress } from './site.ts'
@@ -15,8 +16,11 @@ const ask = createAsk(GEMINI_API_KEY, GROQ_API_KEY)
 type Event = { seq: number; at: number; type: string; [key: string]: unknown }
 interface Run { events: Event[]; listeners: Set<ServerResponse>; stop?: AbortController }
 const runs = new Map<string, Run>()
-for (const file of await readdir(here('./runs/'))) if (file.endsWith('.json')) runs.set(file.slice(0, -5), { events: JSON.parse(await readFile(here(`./runs/${file}`), 'utf8')), listeners: new Set() })
+const folder = process.env.RUNS_DIR ? pathToFileURL(process.env.RUNS_DIR + '/') : here('./runs/')
+await mkdir(folder, { recursive: true })
+for (const file of await readdir(folder)) if (file.endsWith('.json')) runs.set(file.slice(0, -5), { events: JSON.parse(await readFile(new URL(file, folder), 'utf8')), listeners: new Set() })
 
+const port = Number(process.env.PORT) || 4200
 const busy = () => [...runs.values()].some((run) => run.stop)
 async function work(id: string, run: Run, job: (tools: Parameters<typeof runResearch>[0]) => Promise<void>) {
   run.stop = new AbortController()
@@ -28,9 +32,16 @@ async function work(id: string, run: Run, job: (tools: Parameters<typeof runRese
   run.stop = undefined
   for (const listener of run.listeners) listener.end('event: done\ndata: {}\n\n')
   run.listeners.clear()
-  await writeFile(here(`./runs/${id}.json`), JSON.stringify(run.events, null, 1))
+  await writeFile(new URL(`${id}.json`, folder), JSON.stringify(run.events, null, 1))
 }
 
+const files: Record<string, [URL, string]> = {
+  '/': [here('./index.html'), 'text/html; charset=utf-8'],
+  '/run.js': [here('./run.js'), 'text/javascript; charset=utf-8'],
+  '/michroma.woff2': [here('../node_modules/@fontsource/michroma/files/michroma-latin-400-normal.woff2'), 'font/woff2'],
+  '/mona-sans.woff2': [here('../node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2'), 'font/woff2'],
+  '/mona-sans-ext.woff2': [here('../node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-ext-wdth-normal.woff2'), 'font/woff2'],
+}
 const send = (response: ServerResponse, status: number, body: unknown) => response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body))
 createServer(async (request, response) => {
   const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/
@@ -40,7 +51,10 @@ createServer(async (request, response) => {
   const [, id, action] = /^\/api\/runs\/([\w-]+)(?:\/(\w+))?$/.exec(pathname) ?? []
   const run = runs.get(id)
   try {
-    if (request.method === 'GET' && pathname === '/') return response.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src data:" }).end(await readFile(here('./index.html')))
+    if (request.method === 'GET' && Object.hasOwn(files, pathname)) {
+      const [file, type] = files[pathname]
+      return response.writeHead(200, { 'content-type': type, 'cache-control': type === 'font/woff2' ? 'max-age=86400' : 'no-cache', 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src data:" }).end(await readFile(file))
+    }
     if (request.method === 'GET' && pathname === '/api/runs') return send(response, 200, [...runs].map(([id, { events, stop }]) => {
       const start = events[0]
       const chosen = (events.find((event) => event.type === 'choice.ready')?.ideaIds ?? []) as string[]
@@ -58,8 +72,8 @@ createServer(async (request, response) => {
     if (run && request.method === 'POST' && action === 'stop') { run.stop?.abort(); return send(response, 200, {}) }
     if (request.method === 'POST' && (pathname === '/api/runs' || (run && action === 'blueprints'))) {
       let body = ''
-      for await (const chunk of request) if ((body += chunk).length > 5000) return send(response, 413, { message: 'Too much text.' })
-      const input = JSON.parse(body) as { company?: string; url?: string; ideaId?: string }
+      for await (const chunk of request) if ((body += chunk).length > 40_000) return send(response, 413, { message: 'Too much text.' })
+      const input = JSON.parse(body) as { company?: string; url?: string; text?: string; ideaId?: string }
       if (!GEMINI_API_KEY && !GROQ_API_KEY) return send(response, 503, { message: 'Add GEMINI_API_KEY to the .env file, then start the prototype again.' })
       if (busy()) return send(response, 409, { message: 'Scout is still working on something else. Wait until it is done, or stop it.' })
       if (run) {
@@ -74,12 +88,14 @@ createServer(async (request, response) => {
       let url: string
       try { url = readAddress(input.url ?? '') } catch { return send(response, 400, { message: 'Enter a public website address, such as example.com.' }) }
       if (!company || company.length > 100) return send(response, 400, { message: 'Enter a company name of up to 100 characters.' })
+      const text = input.text?.trim().slice(0, 16_000)
+      if (text !== undefined && text.length < 500) return send(response, 400, { message: 'Paste a little more text, at least 500 characters.' })
       const newId = randomUUID()
       const created: Run = { events: [], listeners: new Set() }
       runs.set(newId, created)
-      void work(newId, created, (tools) => runResearch(tools, company, url))
+      void work(newId, created, (tools) => runResearch(text ? { ...tools, load: async () => ({ page: { url, title: company, text }, links: [] }) } : tools, company, url))
       return send(response, 201, { id: newId })
     }
     send(response, 404, { message: 'Not found.' })
   } catch (error) { console.error((error as Error).name); if (!response.headersSent) send(response, 400, { message: "Scout couldn't read that request." }) }
-}).listen(4200, '127.0.0.1', () => console.log('Scout prototype: http://localhost:4200'))
+}).listen(port, '127.0.0.1', () => console.log(`Scout prototype: http://localhost:${port}`))

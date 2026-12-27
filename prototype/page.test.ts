@@ -1,0 +1,125 @@
+// Opens the real page in a real browser. Needs Chrome, Brave or Playwright's Chromium, or a path in CHROME_PATH.
+import assert from 'node:assert/strict'
+import { spawn, type ChildProcess } from 'node:child_process'
+import { existsSync, globSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { after, before, test } from 'node:test'
+
+const browserPath = [process.env.CHROME_PATH, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  ...globSync(join(homedir(), 'Library/Caches/ms-playwright/chromium-*/chrome-mac*/*.app/Contents/MacOS/*')), '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((path) => path && existsSync(path))
+const PORT = 4299, site = `http://localhost:${PORT}/`
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+async function until<T>(get: () => Promise<T>, what: string): Promise<NonNullable<T>> {
+  for (let i = 0; i < 100; i++) { const value = await get().catch(() => null); if (value) return value; await wait(100) }
+  throw new Error(`Waited too long for: ${what}`)
+}
+
+/* A finished run with three ideas. The first has a plan. "old" comes from before the plain texts. */
+function savedRun(old = false) {
+  let at = 1_700_000_000_000
+  const idea = (id: string, name: string) => old ? { id, title: `Old ${name}`, problem: 'The problem.', solution: 'The solution.', benefit: 'b', evidenceIds: ['e1'] } : { id, name, title: `Try ${name}`, today: 'Slow today.', withIdea: 'Fast then.', how: 'h', evidenceIds: ['e1'] }
+  const ideas = [idea('customers-1', 'First'), idea('internal-1', 'Second'), idea('product-1', 'Third')]
+  const plain = { steps: ['Open the app', 'Pick weeks', 'Pay'], see: 'Two screens.', behind: 'A service.', saved: 'The weeks.', needs: 'Access to payments.' }
+  const blueprint = { summary: 'The summary.', ...(old ? {} : { plain }), stack: [{ layer: 'API', choice: 'Hono', reason: 'r', alternative: 'a' }],
+    components: [{ id: 'web', name: 'Web app', kind: 'client', purpose: 'p' }, { id: 'api', name: 'API', kind: 'server', purpose: 'p' }, { id: 'db', name: 'Database', kind: 'data', purpose: 'p' }],
+    connections: [{ from: 'web', to: 'api', label: 'request' }, { from: 'api', to: 'db', label: 'weeks' }], api: [{ id: 'a1', method: 'POST', path: '/weeks', purpose: 'p' }], buildSteps: ['1. Start'],
+    screens: [{ name: 'Home', purpose: 'p', parts: ['x'], states: ['empty'], apiIds: ['a1'] }], endpoints: [{ apiId: 'a1', input: 'i', output: 'o', rules: ['r'] }], models: [{ name: 'Week', fields: [{ name: 'id', type: 'uuid' }] }], jobs: [], security: ['s'] }
+  return JSON.stringify([{ type: 'run.started', company: old ? 'Older' : 'Example', url: 'https://example.com/' },
+    { type: 'agent.started', callId: 'c1', name: 'Analyst' }, { type: 'agent.finished', callId: 'c1', summary: '3 real quotes' },
+    { type: 'profile.ready', profile: { language: 'de' }, evidence: [{ id: 'e1', pageUrl: 'https://example.com/', quote: 'Zitat <b>eins</b>', ...(old ? {} : { before: 'Davor. ', after: ' Danach.', english: 'Quote one' }) }] },
+    ...ideas.map((idea) => ({ type: 'idea.proposed', idea, attempt: 1 })), ...ideas.map(({ id }) => ({ type: 'idea.judged', verdict: { ideaId: id, accepted: true, reason: 'r' } })),
+    { type: 'choice.ready', ideaIds: ideas.map(({ id }) => id) }, { type: 'blueprint.ready', ideaId: 'customers-1', blueprint }].map((event, i) => ({ seq: i + 1, at: at += 500, ...event })))
+}
+
+const folder = mkdtempSync(join(tmpdir(), 'scout-')), programs: ChildProcess[] = [], errors: string[] = []
+let send: (method: string, params?: object) => Promise<any>
+/** Runs code in the page and returns what it gives. */
+const page = async (code: string) => {
+  const { result, exceptionDetails } = await send('Runtime.evaluate', { expression: `(async () => { ${code} })()`, awaitPromise: true, returnByValue: true })
+  if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text)
+  return result.value
+}
+const text = (selector: string) => page(`return document.querySelector(${JSON.stringify(selector)})?.innerText`)
+const shows = (selector: string, words: string) => until(async () => (await text(selector))?.includes(words), `"${words}" in ${selector}`)
+const click = (words: string, within = 'body') => page(`const b = [...document.querySelectorAll(${JSON.stringify(within)} + ' button')].find((b) => b.textContent.startsWith(${JSON.stringify(words)})); if (!b) throw new Error('No button: ' + ${JSON.stringify(words)}); b.click()`)
+const open = async (hash: string) => { await send('Page.navigate', { url: 'about:blank' }); await send('Page.navigate', { url: site + hash }); await until(() => page('return document.querySelector("#main > *") && location.port === "4299"'), 'the page') }
+const size = (width: number) => send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false })
+const type = (value: string) => page(`const i = document.getElementById('answer'); i.value = ${JSON.stringify(value)}; i.dispatchEvent(new Event('input', { bubbles: true }))`)
+
+const skip = browserPath ? false : 'No browser found. Set CHROME_PATH to test the page.'
+before(async () => {
+  if (skip) return
+  writeFileSync(join(folder, 'new-run.json'), savedRun()); writeFileSync(join(folder, 'old-run.json'), savedRun(true))
+  programs.push(spawn(process.execPath, [new URL('./server.ts', import.meta.url).pathname], { env: { ...process.env, PORT: String(PORT), RUNS_DIR: folder, GEMINI_API_KEY: 'test', GROQ_API_KEY: '' }, stdio: 'ignore' }))
+  const browser = spawn(browserPath!, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${join(folder, 'browser')}`, '--no-first-run', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
+  programs.push(browser)
+  const port = await new Promise<string>((done) => { let out = ''; browser.stderr!.on('data', (chunk) => { const found = /ws:\/\/[^:]+:(\d+)/.exec(out += chunk); if (found) done(found[1]) }) })
+  const tab = await until(async () => ((await (await fetch(`http://127.0.0.1:${port}/json`)).json()) as any[]).find((t) => t.type === 'page'), 'a browser tab')
+  const socket = new WebSocket(tab.webSocketDebuggerUrl), open = new Map<number, (answer: any) => void>()
+  await new Promise((done) => socket.addEventListener('open', done))
+  let id = 0
+  socket.addEventListener('message', ({ data }) => { const m = JSON.parse(data); if (m.id) { open.get(m.id)?.(m.result ?? {}); open.delete(m.id) } else if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text) })
+  send = (method, params = {}) => new Promise((done) => { open.set(++id, done); socket.send(JSON.stringify({ id, method, params })) })
+  await send('Runtime.enable'); await send('Page.enable'); await size(1280)
+  await until(() => fetch(site), 'the server')
+})
+after(async () => {
+  await Promise.all(programs.map((program) => new Promise((done) => { program.on('exit', done); program.kill() })))
+  rmSync(folder, { recursive: true, force: true, maxRetries: 5 })
+})
+
+test('the start asks two questions, keeps answers, and explains an unreadable website', { skip }, async () => {
+  await open('')
+  await shows('h1', 'Who are we building for?')
+  await click('Next'); await shows('#problem', 'Enter a company name')
+  await type('Nobody'); await click('Next'); await shows('h1', 'What is their website?')
+  await type('nobody'); await click('Find ideas'); await shows('#problem', 'such as example.com')
+  await click('Back'); assert.equal(await page('return document.getElementById("answer").value'), 'Nobody')
+  await click('Next'); await type('nobody.invalid'); await click('Find ideas')
+  await shows('h1', 'couldn’t read this website')
+  await page('document.getElementById("pasted").value = "Too short"'); await click('Use this text'); await shows('.problem', 'at least 500')
+})
+
+test('an idea opens by its address, and choosing another one changes the address', { skip }, async () => {
+  await open('#/run/new-run/idea/internal-1'); await shows('.idea h1', 'Try Second')
+  await click('Third', '.stations'); await shows('.idea h1', 'Try Third')
+  assert.equal(await page('return location.hash'), '#/run/new-run/idea/product-1')
+  await open('#/run/missing'); await shows('h1', 'can’t be opened')
+})
+
+test('a quote shows its translation, the original with a highlight, and never runs as HTML', { skip }, async () => {
+  await open('#/run/new-run'); await shows('.idea h1', 'Try First'); await click('Why this idea?')
+  assert.equal(await text('dialog .said-en'), 'Quote one')
+  assert.equal(await text('dialog .words'), 'Davor. Zitat <b>eins</b> Danach.')
+  assert.deepEqual(await page('return [document.querySelector("dialog mark").children.length, document.querySelector("dialog .words").lang]'), [0, 'de'])
+})
+
+test('both switches end on the last choice, keep the keyboard focus and follow the back button', { skip }, async () => {
+  await open('#/run/new-run/build/customers-1'); await shows('.path', 'Pick weeks')
+  await click('Technical', '.views'); await shows('.map', 'Database')
+  await page(`for (const t of ['Data', 'Frontend', 'Build steps', 'Backend']) { const b = [...document.querySelectorAll('.tabs button')].find((b) => b.textContent === t); b.focus(); b.click(); await new Promise((r) => setTimeout(r, 40)) }`)
+  await wait(700)
+  assert.deepEqual(await page('return [document.querySelector(".tabs [aria-current=true]").textContent, document.activeElement.textContent, document.querySelectorAll(".leaving").length, document.querySelector(".rows h2").textContent]'), ['Backend', 'Backend', 0, 'POST /weeks'])
+  await page('history.back()'); await until(async () => await text('.tabs [aria-current=true]') === 'Build steps', 'the tab before')
+  await click('Simple', '.views'); await until(() => page('return !document.querySelector(".tabs")'), 'the simple view')
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
+  await click('Technical', '.views'); await shows('.map', 'Database')
+  assert.equal(await page('return document.getAnimations().length'), 0)
+  await send('Emulation.setEmulatedMedia', { features: [] })
+})
+
+test('runs from before the plain texts still open', { skip }, async () => {
+  await open('#/run/old-run'); await shows('.idea', 'The problem.'); await shows('.idea', 'The solution.')
+  await click('Why this idea?'); await shows('dialog mark', 'Zitat')
+  await open('#/run/old-run/build/customers-1'); await shows('.plain', 'The summary.')
+})
+
+test('nothing sticks out on a phone, and the page has no errors', { skip }, async () => {
+  await size(360)
+  for (const hash of ['', '#/run/new-run', '#/run/new-run/play', '#/run/new-run/build/customers-1', '#/run/new-run/build/customers-1/Overview']) {
+    await open(hash); await wait(300)
+    assert.equal(await page('return document.documentElement.scrollWidth'), 360, hash)
+  }
+  assert.deepEqual(errors, [])
+})
