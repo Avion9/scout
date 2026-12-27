@@ -14,29 +14,30 @@ The prototype works, but the timeline takes the best spot, ideas are walls of te
 1. **Start.** One centered question at a time on a full blue page: "Who are we building for?", then **Next**, then "What is their website?" with **Back** and **Find ideas**. Enter works too, and Back keeps what was typed. A missing name or a wrong address gets a short message under the field. Finished companies are listed at the bottom.
    Two orbits of dots circle the question. Typing fills the first with the company's name and the second with its website. When the agents start, the orbits open up and fade.
 2. **Agents working.** A large headline says what is happening now. Below it, the timeline has one row per agent, so parallel work is visible. Results stand beside the agent's name, never inside a bar. Second tries get their own label, never cut off.
-3. **Ideas.** The timeline becomes one link ("See how 6 agents worked for 2 min 40 s") that opens it again. Ideas are listed on the left, with rejected ideas below them. The chosen idea is on the right, on one large sheet that its name in the list flows into: title, problem, solution, the passage behind it, "See how to build it". The first accepted idea is open at the start. Choosing a rejected idea shows why the Critic rejected it.
-4. **Blueprint.** Opens on the right, with the idea list still on the left. It keeps its six tabs and the diagram. While it is being made, its three agents appear there.
+3. **Ideas.** One idea fills the screen, inside the same orbit as the start page: "Idea 1 of 3 for Basic-Fit", a plain title, then **Today** beside **With this idea**. The second box is white, so the benefit stands out. There is one main button, "See how it works", and one link, "Why this idea?". All ideas sit on the orbit; choosing one turns it to the front.
+   - "Why this idea?" opens a panel with the company's words in English, then the original with its highlight and a link to the page.
+   - "How Scout chose" opens a panel with the agents' timeline and the rejected ideas with reasons.
+4. **Build plan.** Opens in **Simple** view: how it works in 3 or 4 steps, then what needs to be built, in plain words. **Technical** view has the six tabs and the diagram. While the plan is being made, its three agents appear here.
 
-On phones, the list is its own page. Choosing an idea opens it, with a link back to the list.
+On phones, the ideas are buttons above the text, and the steps run from top to bottom.
 
 Each idea and blueprint has its own address, so the browser's back button and shared links work.
 
 ## Look
-Blue, simple and a little futuristic (chosen by the owner). The start page is full blue; the other screens are calm, so results are easy to read. The light blue highlight marks only words the code found on the company's page.
+Blue, simple and a little futuristic (chosen by the owner). Every page is the same blue. White boxes hold what matters most. Everyone must understand the pages without technical knowledge; technical words appear only in the Technical view. The light blue highlight marks only words the code found on the company's page.
 
 | Use | Light | Dark |
 |---|---|---|
-| Start page | `#0B45F0` | `#0A35BD` |
-| Page | `#FFFFFF` | `#0D1C3D` |
-| Sheet and timeline | `#E5ECFB` | `#182B55` |
-| Passages and diagram parts | `#FFFFFF` | `#25407A` |
-| Text, main button, agents at work | `#0C1F4D` | `#EBF0FC` |
-| Quiet text | `#4A5B85` | `#B0BFE2` |
-| Finished agents | `#B5C5EA` | `#4662A3` |
+| Page | `#0B45F0` | `#0A35BD` |
+| Soft boxes and timeline | `#2A5DF5` | `#2450D0` |
+| Text on blue | `#FFFFFF`, quiet `#E6EEFF` | the same |
+| Panels | `#FFFFFF` | `#0C1B42` |
+| Text on panels | `#0C1F4D`, quiet `#4A5B85` | `#EBF0FC`, quiet `#B0BFE2` |
+| "With this idea" box | `#FFFFFF` | `#FFFFFF` |
 | Highlight | `#8FDCFF` | `#8FDCFF` with dark text |
 
 - Fonts: Michroma for the questions, the Scout name, the company name and the live headline. Mona Sans for everything people read. Both are free and installed with the project (`@fontsource/michroma`, `@fontsource-variable/mona-sans`), so visitors' browsers never contact a font service.
-- Corners say what something is: 36 px for the sheet, 28 px for passages, 20 px for diagram parts, fully round for buttons. No shadows, gradients or icons.
+- Corners: 32 px for panels, 24 px for boxes, fully round for buttons. No shadows, gradients or icons.
 - The orbits move only when the page opens and while someone types, then come to rest. With reduced motion they stay still. Screen readers skip them.
 - Motion: moving between screens is one short transition, at most 450 ms. It does not run when someone has asked for less motion.
 - Light or dark follows the person's device.
@@ -45,7 +46,8 @@ Blue, simple and a little futuristic (chosen by the owner). The start page is fu
 - Code saves the text around each checked quote, up to about 200 characters on each side, cut at line or sentence ends. No AI is involved.
 - The Critic gets that text too. On Basic-Fit, the sentence after the freeze quote says freezing is already sold as an extra, which the Critic never saw.
 - Analyst: adds an English translation to each quote that isn't in English. It is shown below the original as "Translated by AI", without highlighting, because code can only check the original.
-- Idea agents: problem, solution and benefit are one short sentence each.
+- Idea agents write for people without technical knowledge: a short name (at most 2 words), a title that says what people can do (at most 7 words), "today" and "with this idea" (at most 2 short sentences each).
+- Architect: adds 3 or 4 plain steps that show how it works, three plain descriptions of what needs to be built, and what the company would need to provide.
 - Saved runs without translations or surrounding text still open and show the quote only.
 
 ## Left out
