@@ -26,13 +26,14 @@ Behind it is a team of nine AI agents. The code that coordinates them is written
 flowchart LR
   R[Researcher] --> A[Analyst]
   A --> Q{{Code checks<br>every quote}}
-  Q --> C[Ideas for customers]
-  Q --> D[Ideas for daily work]
-  Q --> N[Ideas for a new offer]
-  C --> K[Critic]
-  D --> K
-  N --> K
-  K -. rejected: one more try .-> Q
+  Q --> I
+  subgraph I[Work at the same time]
+    C[Ideas for customers]
+    D[Ideas for daily work]
+    N[Ideas for a new offer]
+  end
+  I --> K[Critic]
+  K -. rejected: one more try .-> I
   K --> P((You pick<br>an idea))
   P --> T[Architect]
   T --> F[Frontend planner]
