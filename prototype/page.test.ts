@@ -81,6 +81,37 @@ test('the start asks two questions, keeps answers, and explains an unreadable we
   await page('document.getElementById("pasted").value = "Too short"'); await click('Use this text'); await shows('.problem', 'at least 500')
 })
 
+test('the placeholder shows until someone goes into the field', { skip }, async () => {
+  const hint = 'const i = document.getElementById("answer"); return [document.activeElement === i, getComputedStyle(i, "::placeholder").opacity]'
+  await open(''); await wait(700) // the page takes no clicks while it fades in
+  assert.deepEqual(await page(hint), [false, '1'])
+  const [x, y] = await page('const r = document.getElementById("answer").getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]')
+  for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 })
+  assert.deepEqual(await page(hint), [true, '0'])
+  await page('document.activeElement.blur()'); assert.deepEqual(await page(hint), [false, '1'])
+})
+
+test('one circle goes around the question, and it carries the name, then the website', { skip }, async () => {
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
+  // Counts the separate marks on the line from the middle of the page to the bottom, and how much is drawn in all.
+  const drawn = `await new Promise((r) => setTimeout(r, 150)); const c = document.querySelector('canvas'), { width, height, data } = c.getContext('2d').getImageData(0, 0, c.width, c.height); let marks = 0, on = false, ink = 0
+    for (let y = height >> 1; y < height; y++) { let any = false; for (let x = (width >> 1) - 60; x < (width >> 1) + 60; x++) any ||= data[(y * width + x) * 4 + 3] > 40; if (any && !on) marks++; on = any }
+    for (let i = 3; i < data.length; i += 4) ink += data[i] > 40; return [marks, ink]`
+  await open(''); const [marks, empty] = await page(drawn); assert.equal(marks, 1)
+  await type('Nobody'); const [, name] = await page(drawn); assert.ok(name > empty * 1.5, `${empty} to ${name}`)
+  const differs = async () => Math.abs((await page(drawn))[1] / name - 1) > .1
+  await click('Next'); assert.equal(await differs(), false)
+  await type('i.io'); assert.equal(await differs(), true)
+  await send('Emulation.setEmulatedMedia', { features: [] })
+})
+
+test('a new user sees no earlier searches', { skip }, async () => {
+  await open(''); await shows('.past', 'Already explored')
+  await open('#/run/new-run'); await shows('.idea h1', 'Try First')
+  await page('window.fetch = async () => Response.json([]); location.hash = ""'); await shows('h1', 'Who are we building for?'); await wait(300)
+  assert.equal(await text('.past'), '')
+})
+
 test('an idea opens by its address, and choosing another one changes the address', { skip }, async () => {
   await open('#/run/new-run/idea/internal-1'); await shows('.idea h1', 'Try Second')
   await click('Third', '.stations'); await shows('.idea h1', 'Try Third')

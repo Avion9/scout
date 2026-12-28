@@ -12,7 +12,7 @@ The prototype works, but the timeline takes the best spot, ideas are walls of te
 
 ## Screens
 1. **Start.** One centered question at a time on an empty page: "Who are we building for?", then **Next**, then "What is their website?" with **Back** and **Find ideas**. Enter works too, and Back keeps what was typed. A missing name or a wrong address gets a short message under the field. Finished companies are listed at the bottom.
-   Two orbits of dots circle the question and a softly lit planet behind it. Typing fills the first with the company's name and the second with its website. When the agents start, the orbits open up and fade.
+   One orbit of dots circles the question and a softly lit planet behind it. Typing fills it with the company's name, then with the website. When the agents start, the orbit opens up and fades. The example in the field disappears as soon as someone clicks into it. New users have no finished companies, so nothing is listed.
 2. **Agents working.** A large headline says what is happening now. Below it, the timeline has one row per agent, so parallel work is visible. Results stand beside the agent's name, never inside a bar. Second tries get their own label, never cut off.
 3. **Ideas.** One idea fills the screen, inside the same orbit as the start page: "Idea 1 of 3 for Basic-Fit", a plain title, then **Today** beside **With this idea**. The second box has the opposite color of the page, so the benefit stands out. There is one main button, "See how it works", and one link, "Why this idea?". All ideas sit on the orbit; choosing one turns it to the front.
    - "Why this idea?" opens a panel with the company's words in English, then the original with its highlight and a link to the page.
@@ -45,7 +45,7 @@ If someone asks their device for less transparency, the glass becomes solid.
 
 - Fonts: Michroma for the questions, the Scout name, the company name and the live headline. Mona Sans for everything people read. Both are free and installed with the project (`@fontsource/michroma`, `@fontsource-variable/mona-sans`), so visitors' browsers never contact a font service.
 - Corners: 32 px for panels, 24 px for boxes, fully round for buttons. Glass boxes have one soft shadow. No icons.
-- The orbits move only when the page opens and while someone types, then come to rest. With reduced motion they stay still. Screen readers skip them.
+- The orbit moves only when the page opens and while someone types, then comes to rest. With reduced motion it stays still. Screen readers skip it.
 - Motion: moving between screens is one short transition, at most 450 ms. The two switches take the same 450 ms. It does not run when someone has asked for less motion.
 - Light or dark follows the person's device.
 

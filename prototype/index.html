@@ -46,9 +46,9 @@
   header > button { min-height: 44px; font-size: 20px; }
   main { flex: 1; display: flex; flex-direction: column; }
 
-  /* start: one question at a time, inside two orbits that fill with what you type */
+  /* start: one question at a time, inside an orbit that fills with what you type */
   .paper { background: var(--thick); color: var(--ink); }
-  /* a dark planet lit from one side; the orbits circle it and the glass blurs it */
+  /* a dark planet lit from one side; the orbit circles it and the glass blurs it */
   body::before { --s: clamp(520px, 66vw, 1000px); content: ""; position: fixed; z-index: -1; left: 50%; top: 52%; width: var(--s); height: var(--s); translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle calc(var(--s) * .66) at 62% 36%, var(--page) 56%, var(--rim) 100%); }
   .question input, .lanes, .change > div, .views, .paper { -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1px var(--edge-line), inset 0 1.5px 0 var(--shine), 0 20px 50px rgb(0 0 0 / .14); }
   dialog .lanes { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
@@ -62,6 +62,7 @@
   .question input { width: min(100%, 520px); height: 64px; margin-top: 28px; padding: 0 24px; border: 2px solid transparent; border-radius: 32px; background: var(--sheet); text-align: center; font-size: 21px; }
   .question input::placeholder { color: var(--quiet); opacity: 1; }
   .question input:focus { outline: 0; border-color: var(--ink); }
+  .question input:focus::placeholder { opacity: 0; }
   .question .problem { min-height: 26px; margin: 8px 0; font-weight: 600; }
   .question .moves-on { display: flex; align-items: center; gap: 24px; }
   .question textarea { width: min(100%, 640px); height: 220px; margin-top: 20px; padding: 18px 22px; border: 0; border-radius: 24px; background: var(--sheet); color: inherit; font: inherit; resize: vertical; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1px var(--edge-line); }
@@ -221,7 +222,7 @@ const api = async (path, body) => {
 const time = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s` }
 const swap = (draw) => { if (document.startViewTransition && !document.hidden) document.startViewTransition(draw).ready.catch(() => {}); else draw() }
 /* D is the open run. While its agents work, new events arrive and refresh() redraws what depends on them. */
-let D = null, refresh = () => {}, timer, part = null, stopOrbits = () => {}
+let D = null, refresh = () => {}, timer, part = null, stopOrbit = () => {}
 
 async function openRun(id) {
   if (D?.id === id) return
@@ -253,11 +254,10 @@ function lanes(agents, calls, now, total, from = 0) {
       h('div', { class: 'track' }, own.map((c) => { const end = Math.min(c.end ?? now, now); return h('div', { class: `bar${c.failed ? ' failed' : c.end == null || c.end > now ? ' now' : ''}`, style: `left:min(${(c.start - from) / total * 100}%, 100% - 8px);width:${(end - c.start) / total * 100}%` }) })))
   }))
 }
-/* Each orbit has a dot for every letter it can hold. Typing fills it, and the name turns to the front. */
-function orbits(canvas, words, high = [.36, .455]) {
+/* The orbit has a dot for every letter it can hold. Typing fills it, and the word turns to the front. */
+function orbit(canvas, word = '', across = .64, high = .455) {
   const ctx = canvas.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const turn = still ? [0, 0] : [1.5, -1.8]
-  let frame = 0, leaving = 0, last = 0
+  let turn = still ? 0 : 1.5, frame = 0, leaving = 0, last = 0
   function draw() {
     frame = 0
     const settle = Math.exp(-Math.min(performance.now() - last, 50) / 270); last = performance.now()
@@ -266,31 +266,29 @@ function orbits(canvas, words, high = [.36, .455]) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, H)
     const out = leaving ? Math.min(1, (performance.now() - leaving) / 650) : 0, push = 1 + out * out * 2.2, size = narrow ? 17 : 25
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `${size}px Michroma, sans-serif`; ctx.fillStyle = getComputedStyle(canvas).color
-    words.forEach((word, ring) => {
-      const rx = w * (narrow ? [.66, .86] : [.5, .64])[ring], ry = H * high[ring]
-      const room = Math.floor(2 * Math.PI * rx / (size * 1.22)), text = [...word.trim()].slice(0, room - 3), block = text.length + 3
-      const slots = text.length ? Math.floor(room / block) * block : room, step = 2 * Math.PI / slots
-      for (let i = 0; i < slots; i++) {
-        const a = Math.PI / 2 - (i - (text.length - 1) / 2) * step + turn[ring] + out * (ring ? -1 : 1), near = (Math.sin(a) + 1) / 2, char = text[i % block]
-        const x = rx * push * Math.cos(a), y = ry * push * Math.sin(a)
-        ctx.save(); ctx.translate(w / 2, H / 2); ctx.rotate(-.07); ctx.translate(x, y)
-        ctx.globalAlpha = (.3 + .7 * near) * (1 - out)
-        const k = (.55 + .45 * near) * push
-        if (text.length && char && char !== ' ') { ctx.scale(Math.sin(a) * k, k); ctx.fillText(char, 0, 0) }
-        else { ctx.globalAlpha *= .6; ctx.beginPath(); ctx.arc(0, 0, 1.7 * k, 0, 7); ctx.fill() }
-        ctx.restore()
-      }
-      turn[ring] *= settle
-    })
-    if (out < 1 && (leaving || turn.some((t) => Math.abs(t) > .001))) wake()
+    const rx = w * (narrow ? .86 : across), ry = H * high
+    const room = Math.floor(2 * Math.PI * rx / (size * 1.22)), text = [...word.trim()].slice(0, room - 3), block = text.length + 3
+    const slots = text.length ? Math.floor(room / block) * block : room, step = 2 * Math.PI / slots
+    for (let i = 0; i < slots; i++) {
+      const a = Math.PI / 2 - (i - (text.length - 1) / 2) * step + turn + out, near = (Math.sin(a) + 1) / 2, char = text[i % block]
+      const x = rx * push * Math.cos(a), y = ry * push * Math.sin(a)
+      ctx.save(); ctx.translate(w / 2, H / 2); ctx.rotate(-.07); ctx.translate(x, y)
+      ctx.globalAlpha = (.3 + .7 * near) * (1 - out)
+      const k = (.55 + .45 * near) * push
+      if (text.length && char && char !== ' ') { ctx.scale(Math.sin(a) * k, k); ctx.fillText(char, 0, 0) }
+      else { ctx.globalAlpha *= .6; ctx.beginPath(); ctx.arc(0, 0, 1.7 * k, 0, 7); ctx.fill() }
+      ctx.restore()
+    }
+    turn *= settle
+    if (out < 1 && (leaving || Math.abs(turn) > .001)) wake()
   }
   const wake = () => { frame ||= requestAnimationFrame(draw) }
-  stopOrbits = () => { cancelAnimationFrame(frame); removeEventListener('resize', wake); stopOrbits = () => {} }
+  stopOrbit = () => { cancelAnimationFrame(frame); removeEventListener('resize', wake); stopOrbit = () => {} }
   addEventListener('resize', wake); document.fonts?.load('20px Michroma').then(wake, wake); draw()
   return {
-    at(a) { const x = canvas.clientWidth * .5 * Math.cos(a), y = canvas.clientHeight * high[0] * Math.sin(a), t = -.07; return [canvas.clientWidth / 2 + x * Math.cos(t) - y * Math.sin(t), canvas.clientHeight / 2 + x * Math.sin(t) + y * Math.cos(t)] },
-    spin(by) { if (!still) turn[0] += by; wake() },
-    typed(ring, text) { words[ring] = text; if (!still) turn[ring] += .22 * (ring ? -1 : 1); wake() },
+    at(a) { const x = canvas.clientWidth * across * Math.cos(a), y = canvas.clientHeight * high * Math.sin(a), t = -.07; return [canvas.clientWidth / 2 + x * Math.cos(t) - y * Math.sin(t), canvas.clientHeight / 2 + x * Math.sin(t) + y * Math.cos(t)] },
+    spin(by) { if (!still) turn += by; wake() },
+    typed(text) { word = text; if (!still) turn += .22; wake() },
     leave(then) { if (still) return then(); leaving = performance.now(); wake(); setTimeout(then, 560) },
   }
 }
@@ -303,8 +301,9 @@ function start() {
   let ring, leaving = false
   function show(n, focus = true) {
     const { ask, hint, next, wrong, ...rest } = steps[n], problem = h('p', { class: 'problem', id: 'problem', role: 'alert' })
-    const input = h('input', { ...rest, id: 'answer', placeholder: hint, 'aria-labelledby': 'ask', 'aria-describedby': 'problem', oninput: () => { problem.textContent = ''; input.removeAttribute('aria-invalid'); ring.typed(n, input.value) } })
+    const input = h('input', { ...rest, id: 'answer', placeholder: hint, 'aria-labelledby': 'ask', 'aria-describedby': 'problem', oninput: () => { problem.textContent = ''; input.removeAttribute('aria-invalid'); words[n] = input.value; ring.typed(words[n] || words[0]) } })
     input.value = words[n]
+    ring.typed(words[n] || words[0])
     slot.replaceChildren(h('form', { class: 'question', novalidate: true, onsubmit: async (e) => {
       e.preventDefault(); if (leaving) return
       const refuse = (message) => { problem.textContent = message; input.setAttribute('aria-invalid', 'true'); input.focus() }
@@ -317,7 +316,7 @@ function start() {
     if (focus) input.focus()
   }
   main.replaceChildren(h('div', { class: 'start' }, h('div', { class: 'stage' }, canvas, slot), past))
-  ring = orbits(canvas, words); show(0, matchMedia('(hover: hover)').matches)
+  ring = orbit(canvas); show(0, false)
   api('/api/runs').then((runs) => {
     const newest = [...new Map(runs.map((run) => [run.company.toLowerCase(), run])).values()].reverse().slice(0, 4)
     if (newest.length) past.append(h('span', { class: 'quiet' }, 'Already explored'), ...newest.map((run) => h('button', { onclick: () => go(`/run/${run.id}`) }, run.company, h('span', {}, run.working ? 'working' : `${run.titles.length} ${run.titles.length === 1 ? 'idea' : 'ideas'}`))))
@@ -385,9 +384,9 @@ function ideas(id) {
     settle()
   }
   main.replaceChildren(h('div', { class: 'idea-stage' }, canvas, slot, stations))
-  const ring = orbits(canvas, [''], [.41]); show()
+  const ring = orbit(canvas, '', .5, .41); show()
   requestAnimationFrame(() => requestAnimationFrame(() => stations.classList.add('ready')))
-  addEventListener('resize', settle); const stop = stopOrbits; stopOrbits = () => { stop(); removeEventListener('resize', settle) }
+  addEventListener('resize', settle); const stop = stopOrbit; stopOrbit = () => { stop(); removeEventListener('resize', settle) }
 }
 function switcher(kind, label, names, pick) {
   const lit = h('div', { class: 'lit', 'aria-hidden': 'true' }, names.map((n) => h('span', {}, n))), buttons = names.map((n) => h('button', { onclick: () => pick(n) }, n))
@@ -504,7 +503,7 @@ function route() {
   const { id, view, item, tab } = where()
   if (id && !D) return load()
   if (view === 'build' && live?.el.isConnected && live.key === `${id}/${item}`) return live.update(tab)
-  clearInterval(timer); stopOrbits(); refresh = () => {}; part = null
+  clearInterval(timer); stopOrbit(); refresh = () => {}; part = null
   document.querySelectorAll('dialog').forEach((d) => d.close())
   const inside = id && D.accepted.length > 0 && view !== 'play'
   document.getElementById('top').replaceChildren(...(inside ? [h('button', { class: 'text', onclick: how }, 'How Scout chose'), h('button', { class: 'text', onclick: () => go('') }, 'New search')] : []))
