@@ -63,7 +63,7 @@ The code decides the order of the steps, and the agents decide what goes into th
 
 ## Run it
 
-You need [Node.js 24](https://nodejs.org) or newer and a free API key from [Google AI Studio](https://aistudio.google.com/apikey), [Groq](https://console.groq.com/keys) or both.
+You need [Node.js 24](https://nodejs.org) or newer and a free API key from [Google AI Studio](https://aistudio.google.com/apikey), [Groq](https://console.groq.com/keys) or both. You can also [use your own model](#use-your-own-model) instead.
 
 ```bash
 npm install
@@ -72,6 +72,23 @@ npm run prototype      # opens on http://localhost:4200
 ```
 
 Run the tests with `npm test`. They cover the agents' workflow with stand-in answers, and the page in a real browser.
+
+## Use your own model
+
+If you have a key for a stronger model, fill in these three lines in `.env` and start Scout again:
+
+```bash
+AI_KEY=your-key
+AI_MODEL=name-of-the-model
+AI_URL=https://api.openai.com/v1
+```
+
+It works with services that accept OpenAI's request format. For Claude, the address is `https://api.anthropic.com/v1`, and for OpenRouter `https://openrouter.ai/api/v1`.
+
+- **Order:** your model works first. If it fails, Gemini and then Qwen take over when you have their keys, and the screen says why.
+- **Cost:** your AI company charges you. A search takes 6 to 9 requests and a build plan takes 3, or more when an answer has to be corrected.
+- **Your key** stays on your computer and is only sent to the address in `AI_URL`.
+- **Not tested with a real paid model yet,** only with a stand-in service. Anthropic describes this way of reaching Claude as meant mainly for testing and comparing models.
 
 ## Limits
 
