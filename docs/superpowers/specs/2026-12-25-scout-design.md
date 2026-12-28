@@ -1,5 +1,7 @@
 # Scout: system design
 
+> **Note:** this is an early plan for a larger version with React and Fastify, which hasn't been built. The working app is in [`prototype/`](../../../prototype), and the [README](../../../README.md) describes it.
+
 Status: approved by the project owner.
 
 Labels: **[You]** was decided by the project owner. **[Call]** is a proposal that the owner can change.

@@ -95,3 +95,7 @@ TypeScript on Node.js, Gemini 3.6 Flash, Qwen 3.8 on Groq, Zod and htmlparser2. 
 | [`docs/`](docs) | The design, the plan and the comparison of free models |
 
 The companies shown are examples. Scout isn't connected to them.
+
+## License
+
+[MIT](LICENSE)

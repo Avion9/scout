@@ -15,5 +15,6 @@
   "scripts": {
     "prototype": "node prototype/server.ts",
     "test": "node --test prototype/*.test.ts"
-  }
+  },
+  "license": "MIT"
 }

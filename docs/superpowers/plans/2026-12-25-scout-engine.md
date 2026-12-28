@@ -1,5 +1,7 @@
 # Scout First Version Implementation Plan
 
+> **Note:** this is an early plan for a larger version with React and Fastify, which hasn't been built. The working app is in [`prototype/`](../../../prototype), and the [README](../../../README.md) describes it.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Follow "Who builds what" below. Each agent works through its own tasks with superpowers:test-driven-development. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Turn a company name and website into checked, company-specific project ideas, shown live in the browser.
