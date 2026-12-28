@@ -1,6 +1,6 @@
 # Scout prototype
 
-A throwaway version to try the idea. The real build follows `docs/superpowers/plans/`.
+The working version of Scout. The [main README](../README.md) explains what it does and how the agents work together.
 
 ```bash
 npm run prototype   # then open http://localhost:4200
