@@ -9,6 +9,8 @@ npm test
 
 It needs `GEMINI_API_KEY`, `GROQ_API_KEY` or an own model (`AI_KEY`, `AI_MODEL` and `AI_URL`) in `.env`. The own model works first when there is one, then Gemini 3.6 Flash, and Qwen 3.8 takes over when Gemini is busy, slow or at its limit. Finished runs are kept in `prototype/runs/`, which Git ignores. `npm test` also opens the page in Chrome, Brave or Playwright's Chromium, and skips that part when none is installed.
 
+`npm run demo` makes the online demo in `dist/demo`: the same page with the recorded searches from `prototype/demo/`, as plain files without a server or a key. On GitHub, a workflow publishes it whenever `main` changes.
+
 ## Limits
 
 Measured on 2026-12-27 with free keys:
