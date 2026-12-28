@@ -20,7 +20,7 @@ AI_URL=https://api.openai.com/v1
 - **When their model fails** (wrong key, unknown model, busy, no connection, or no answer within two minutes), that agent continues with the next model, and the screen says why. The next agent tries their model first again.
 - **Without a free key as backup,** the run stops with a message that names the line in `.env` to check: `AI_KEY`, `AI_MODEL` or `AI_URL`.
 - **If only one or two of the lines are filled in,** a search doesn't start. Scout names the missing line, so nobody thinks their model is used when it isn't.
-- **On screen,** each agent shows the name from `AI_MODEL` when that model answered.
+- **On screen,** each agent shows the name from `AI_MODEL` when that model answered. This needs a small addition: today the page doesn't show any model's name.
 - **Same checks:** an answer in the wrong form goes back for correction, up to three tries, and invented quotes are still removed.
 
 ## How it is built
