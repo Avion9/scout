@@ -5,6 +5,7 @@ import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { createServer, type ServerResponse } from 'node:http'
 import { pathToFileURL } from 'node:url'
 import { runBlueprint, runResearch, type Idea } from './engine.ts'
+import { files, POLICY } from './files.ts'
 import { createAsk, readOwnModel, type OwnModel } from './models.ts'
 import { load, readAddress } from './site.ts'
 
@@ -44,13 +45,6 @@ async function work(id: string, run: Run, job: (tools: Parameters<typeof runRese
   try { await writeFile(draft, JSON.stringify(run.events, null, 1)); await rename(draft, file) } catch (error) { console.error(`Couldn't save this run: ${(error as Error).message}`) }
 }
 
-const files: Record<string, [URL, string]> = {
-  '/': [here('./index.html'), 'text/html; charset=utf-8'],
-  '/run.js': [here('./run.js'), 'text/javascript; charset=utf-8'],
-  '/michroma.woff2': [here('../node_modules/@fontsource/michroma/files/michroma-latin-400-normal.woff2'), 'font/woff2'],
-  '/mona-sans.woff2': [here('../node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2'), 'font/woff2'],
-  '/mona-sans-ext.woff2': [here('../node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-ext-wdth-normal.woff2'), 'font/woff2'],
-}
 const send = (response: ServerResponse, status: number, body: unknown) => response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body))
 createServer(async (request, response) => {
   const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/
@@ -62,7 +56,7 @@ createServer(async (request, response) => {
     const run = runs.get(id)
     if (request.method === 'GET' && Object.hasOwn(files, pathname)) {
       const [file, type] = files[pathname]
-      return response.writeHead(200, { 'content-type': type, 'cache-control': type === 'font/woff2' ? 'max-age=86400' : 'no-cache', 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src data:" }).end(await readFile(file))
+      return response.writeHead(200, { 'content-type': type, 'cache-control': type === 'font/woff2' ? 'max-age=86400' : 'no-cache', 'content-security-policy': POLICY }).end(await readFile(file))
     }
     if (request.method === 'GET' && pathname === '/api/runs') return send(response, 200, [...runs].map(([id, { events, stop }]) => {
       const start = events[0]

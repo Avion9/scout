@@ -1,14 +1,15 @@
 // Opens the real page in a real browser. Needs Chrome, Brave or Playwright's Chromium, or a path in CHROME_PATH.
 import assert from 'node:assert/strict'
-import { spawn, type ChildProcess } from 'node:child_process'
-import { existsSync, globSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
+import { existsSync, globSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, test } from 'node:test'
 
 const browserPath = [process.env.CHROME_PATH, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   ...globSync(join(homedir(), 'Library/Caches/ms-playwright/chromium-*/chrome-mac*/*.app/Contents/MacOS/*')), '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((path) => path && existsSync(path))
-const PORT = 4299, site = `http://localhost:${PORT}/`
+const PORT = 4299, site = `http://localhost:${PORT}/`, demo = 'http://localhost:4293/scout/'
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 async function until<T>(get: () => Promise<T>, what: string): Promise<NonNullable<T>> {
   for (let i = 0; i < 100; i++) { const value = await get().catch(() => null); if (value) return value; await wait(100) }
@@ -44,10 +45,18 @@ const page = async (code: string) => {
 const text = (selector: string) => page(`return document.querySelector(${JSON.stringify(selector)})?.innerText`)
 const shows = (selector: string, words: string) => until(async () => (await text(selector))?.includes(words), `"${words}" in ${selector}`)
 const click = (words: string, within = 'body') => page(`const b = [...document.querySelectorAll(${JSON.stringify(within)} + ' button')].find((b) => b.textContent.startsWith(${JSON.stringify(words)})); if (!b) throw new Error('No button: ' + ${JSON.stringify(words)}); b.click()`)
-const open = async (hash: string) => { await send('Page.navigate', { url: 'about:blank' }); await send('Page.navigate', { url: site + hash }); await until(() => page('return document.querySelector("#main > *") && location.port === "4299"'), 'the page') }
+const open = async (hash: string, base = site) => { await send('Page.navigate', { url: 'about:blank' }); await send('Page.navigate', { url: base + hash }); await until(() => page(`return document.querySelector("#main > *") && location.href.startsWith(${JSON.stringify(base)})`), 'the page') }
 const size = (width: number) => send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false })
 const type = (value: string) => page(`const i = document.getElementById('answer'); i.value = ${JSON.stringify(value)}; i.dispatchEvent(new Event('input', { bubbles: true }))`)
 
+// Serves the demo as GitHub Pages does: plain files below /scout/, and a web page for anything unknown.
+const asked: string[] = []
+const pages = createServer((request, response) => {
+  asked.push(`${request.method} ${request.url}`)
+  const path = request.url!.replace(/^\/scout\/$/, '/scout/index.html'), file = join(folder, 'demo', path.replace(/^\/scout\//, ''))
+  if (!path.startsWith('/scout/') || !existsSync(file)) return response.writeHead(404, { 'content-type': 'text/html' }).end('<h1>404</h1>')
+  response.writeHead(200, { 'content-type': { html: 'text/html', js: 'text/javascript', json: 'application/json' }[path.split('.').at(-1)!] ?? 'font/woff2' }).end(readFileSync(file))
+})
 const skip = browserPath ? false : 'No browser found. Set CHROME_PATH to test the page.'
 before(async () => {
   if (skip) return
@@ -64,8 +73,11 @@ before(async () => {
   send = (method, params = {}) => new Promise((done) => { open.set(++id, done); socket.send(JSON.stringify({ id, method, params })) })
   await send('Runtime.enable'); await send('Page.enable'); await size(1280)
   await until(() => fetch(site), 'the server')
+  execFileSync(process.execPath, [new URL('./demo.ts', import.meta.url).pathname, join(folder, 'demo')])
+  await new Promise<void>((done) => pages.listen(4293, done))
 })
 after(async () => {
+  pages.close(); pages.closeAllConnections()
   await Promise.all(programs.map((program) => new Promise((done) => { program.on('exit', done); program.kill() })))
   rmSync(folder, { recursive: true, force: true, maxRetries: 5 })
 })
@@ -161,6 +173,39 @@ test('runs from before the plain texts still open', { skip }, async () => {
   await open('#/run/old-run/build/customers-1'); await shows('.plain', 'The summary.')
 })
 
+test('the demo goes from two companies to a plan for every idea, with nothing but its own files', { skip }, async () => {
+  asked.length = 0
+  await open('', demo); await shows('.start', 'Rauch')
+  assert.equal(await text('h1'), 'Pick a company to explore')
+  assert.match(await text('.start'), /Recorded searches\. Nothing runs live here\./)
+  assert.deepEqual(await page('return [document.querySelectorAll("input").length, ...[...document.querySelectorAll("a")].map((a) => a.href)]'), [0, 'https://github.com/Avion9/scout', 'https://github.com/Avion9/scout#run-it'])
+  assert.deepEqual(await page('await document.fonts.ready; return [...document.fonts].filter((f) => f.family === "Michroma").map((f) => f.status)'), ['loaded'])
+  await click('adesso'); await until(() => page('return location.hash === "#/run/adesso/play"'), 'the replay')
+  await click('Skip to the ideas'); await shows('.idea', 'Idea 1 of 3 for adesso')
+  assert.match(await text('#top'), /Other company/)
+  for (const n of [0, 1, 2]) {
+    await page(`document.querySelectorAll('.stations button')[${n}].click()`); const title = await text('.idea h1')
+    await click('See how it works'); await shows('.build', 'What needs to be built'); assert.equal(await text('.build h1'), title)
+    await click('Back to the idea'); await shows('.idea h1', title)
+  }
+  await click('Other company'); await shows('h1', 'Pick a company to explore')
+  for (const one of asked) assert.match(one, /^GET \/scout\/($|run\.js$|[\w-]+\.woff2$|api\/runs\.json$|api\/runs\/adesso\.json$)/)
+})
+
+test('the back button leads from the demo’s ideas to its start', { skip }, async () => {
+  await open('', demo); await shows('.start', 'Rauch'); await click('Rauch'); await until(() => page('return location.hash === "#/run/rauch/play"'), 'the replay')
+  await click('Skip to the ideas'); await shows('.idea', 'for Rauch')
+  await page('history.back()'); await until(() => page('return location.hash === "#/run/rauch/play" && !!document.querySelector(".working")'), 'the replay again')
+  await page('history.back()'); await shows('h1', 'Pick a company to explore')
+})
+
+test('the demo explains a link or file that does not open', { skip }, async () => {
+  await open('#/run/nope', demo); await shows('.told', 'It isn’t part of this demo.')
+  await click('Other company'); await shows('.start', 'Rauch')
+  await page('window.fetch = async () => { throw new TypeError("offline") }')
+  await click('Rauch'); await shows('.told', 'The demo couldn’t be loaded. Check your internet connection, then try again.')
+})
+
 test('nothing sticks out on a phone, and the page has no errors', { skip }, async () => {
   await size(360)
   for (const hash of ['', '#/run/new-run', '#/run/new-run/play', '#/run/new-run/build/customers-1', '#/run/new-run/build/customers-1/Overview']) {
@@ -169,5 +214,7 @@ test('nothing sticks out on a phone, and the page has no errors', { skip }, asyn
   }
   await open('#/run/new-run'); await click('How Scout chose'); await shows('dialog', `3 real quotes, by ${MODEL}`)
   assert.deepEqual(await page('const d = document.querySelector("dialog"); return [d, ...d.querySelectorAll(".lanes, .lanes *")].filter((x) => x.clientWidth && x.scrollWidth > x.clientWidth).map((x) => x.className || x.tagName)'), [], 'the panel with a long model name')
+  await open('', demo); await shows('.start', 'Rauch')
+  assert.equal(await page('return document.documentElement.scrollWidth'), 360, 'the demo')
   assert.deepEqual(errors, [])
 })

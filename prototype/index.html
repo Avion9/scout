@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scout</title>
-<link rel="preload" href="/michroma.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./michroma.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  @font-face { font-family: Michroma; src: url(/michroma.woff2) format("woff2"); font-display: swap; }
-  @font-face { font-family: "Mona Sans"; font-weight: 200 900; font-stretch: 75% 125%; src: url(/mona-sans-ext.woff2) format("woff2"); font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF; }
-  @font-face { font-family: "Mona Sans"; font-weight: 200 900; font-stretch: 75% 125%; src: url(/mona-sans.woff2) format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: Michroma; src: url(./michroma.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "Mona Sans"; font-weight: 200 900; font-stretch: 75% 125%; src: url(./mona-sans-ext.woff2) format("woff2"); font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF; }
+  @font-face { font-family: "Mona Sans"; font-weight: 200 900; font-stretch: 75% 125%; src: url(./mona-sans.woff2) format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
   :root {
     color-scheme: light dark;
     --page: light-dark(#ffffff, #000000);
@@ -70,6 +70,7 @@
   .question.told > p { max-width: 34em; margin-top: 16px; }
   .question.told .acts { margin-top: 28px; }
   .past { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 32px; align-items: baseline; padding: 8px var(--edge) 28px; }
+  .recorded { padding: 8px var(--edge) 28px; text-align: center; text-wrap: balance; color: var(--quiet); }
   .past button { min-height: 44px; font-weight: 600; }
   .past button span { font-weight: 400; color: var(--quiet); margin-left: 8px; }
   .past button:hover { text-decoration: underline; text-underline-offset: 5px; }
@@ -205,6 +206,8 @@
 <script type="module">
 import { AGENTS, PLANNERS, headline, planCalls, readRun, said } from './run.js'
 const main = document.getElementById('main')
+/* The online demo is this same page with recorded searches, as plain files without a server. */
+const DEMO = 'demo' in document.documentElement.dataset, CODE = 'https://github.com/Avion9/scout', FRESH = DEMO ? 'Other company' : 'New search'
 /** Everything is set as text, so nothing a website or model wrote can run as HTML. */
 function h(tag, props, ...kids) {
   const el = document.createElement(tag)
@@ -214,7 +217,8 @@ function h(tag, props, ...kids) {
 const go = (hash) => { location.hash = hash }
 const api = async (path, body) => {
   let response
-  try { response = await fetch(path, body ? { method: 'POST', body: JSON.stringify(body) } : {}) } catch { throw new Error('Scout isn’t running. Start it with npm run prototype.') }
+  try { response = await fetch(DEMO ? `.${path}.json` : path, body ? { method: 'POST', body: JSON.stringify(body) } : {}) } catch { throw new Error(DEMO ? 'The demo couldn’t be loaded. Check your internet connection, then try again.' : 'Scout isn’t running. Start it with npm run prototype.') }
+  if (DEMO && !response.ok) throw new Error('Not found.')
   const answer = await response.json()
   if (!response.ok) throw new Error(answer.message)
   return answer
@@ -322,6 +326,16 @@ function start() {
     if (newest.length) past.append(h('span', { class: 'quiet' }, 'Already explored'), ...newest.map((run) => h('button', { onclick: () => go(`/run/${run.id}`) }, run.company, h('span', {}, run.working ? 'working' : `${run.titles.length} ${run.titles.length === 1 ? 'idea' : 'ideas'}`))))
   }, (error) => { document.getElementById('problem').textContent = error.message })
 }
+function startDemo() {
+  const canvas = h('canvas', { 'aria-hidden': 'true' }), picks = h('div', { class: 'moves-on' }), problem = h('p', { class: 'problem', role: 'alert' })
+  main.replaceChildren(h('div', { class: 'start' }, h('div', { class: 'stage' }, canvas, h('section', { class: 'question' }, h('h1', { class: 'future' }, 'Pick a company to explore'), problem, picks)),
+    h('p', { class: 'recorded' }, 'Recorded searches. Nothing runs live here. ', h('a', { href: `${CODE}#run-it` }, 'Try your own company'), ' with a free key.', h('br'), 'Scout isn’t connected to these companies.')))
+  const ring = orbit(canvas)
+  api('/api/runs').then((runs) => picks.append(...runs.map(({ id, company }) => {
+    const name = () => ring.typed(company)
+    return h('button', { class: 'go', onpointerenter: name, onfocus: name, onclick: () => ring.leave(() => go(`/run/${id}/play`)) }, company)
+  })), (error) => { problem.textContent = error.message })
+}
 async function again(text) {
   try { const { id } = await api('/api/runs', { company: D.company, url: D.url, text }); go(`/run/${id}`) } catch (error) { return error.message }
 }
@@ -343,7 +357,7 @@ function work(replay) {
   draw(); timer = setInterval(draw, replay ? 60 : 200)
 }
 function ended() {
-  const fresh = h('button', { class: 'text', onclick: () => go('') }, 'New search')
+  const fresh = h('button', { class: 'text', onclick: () => go('') }, FRESH)
   const retry = h('button', { class: 'go', onclick: async () => { const problem = await again(); if (problem) retry.replaceWith(h('p', { role: 'alert' }, problem)) } }, 'Try again')
   if (D.status === 'choosing') return tell('No idea was good enough', `The Critic turned down every idea for ${D.company}. A new try often finds something better.`, retry, fresh)
   if (D.status === 'stopped') return tell('You stopped the search', `The agents stopped working on ${D.company}.`, retry, fresh)
@@ -506,9 +520,9 @@ function route() {
   clearInterval(timer); stopOrbit(); refresh = () => {}; part = null
   document.querySelectorAll('dialog').forEach((d) => d.close())
   const inside = id && D.accepted.length > 0 && view !== 'play'
-  document.getElementById('top').replaceChildren(...(inside ? [h('button', { class: 'text', onclick: how }, 'How Scout chose'), h('button', { class: 'text', onclick: () => go('') }, 'New search')] : []))
+  document.getElementById('top').replaceChildren(...(inside ? [h('button', { class: 'text', onclick: how }, 'How Scout chose'), h('button', { class: 'text', onclick: () => go('') }, FRESH)] : DEMO ? [h('a', { href: CODE }, 'Code on GitHub')] : []))
   document.title = id ? `${D.company} | Scout` : 'Scout'
-  if (!id) start()
+  if (!id) DEMO ? startDemo() : start()
   else if (D.status === 'working') work()
   else if (!D.accepted.length) ended()
   else if (view === 'play') work(true)
@@ -519,7 +533,7 @@ function route() {
 async function load() {
   const { id } = where(), same = main.querySelector('.build') && live?.el.isConnected && where().view === 'build' && live.key === `${id}/${where().item}`
   try { if (id) await openRun(id) } catch (error) {
-    if (where().id === id) { document.getElementById('top').replaceChildren(); tell('This search can’t be opened', error.message === 'Not found.' ? 'It doesn’t exist on this computer.' : error.message, h('button', { class: 'go', onclick: () => go('') }, 'New search')) }
+    if (where().id === id) { document.getElementById('top').replaceChildren(); tell('This search can’t be opened', error.message === 'Not found.' ? DEMO ? 'It isn’t part of this demo.' : 'It doesn’t exist on this computer.' : error.message, h('button', { class: 'go', onclick: () => go('') }, FRESH)) }
     return
   }
   if (where().id !== id) return
