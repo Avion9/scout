@@ -1,7 +1,7 @@
 // PROTOTYPE: npm run prototype, then open http://localhost:4200
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { createServer, type ServerResponse } from 'node:http'
 import { pathToFileURL } from 'node:url'
 import { runBlueprint, runResearch, type Idea } from './engine.ts'
@@ -18,7 +18,11 @@ interface Run { events: Event[]; listeners: Set<ServerResponse>; stop?: AbortCon
 const runs = new Map<string, Run>()
 const folder = process.env.RUNS_DIR ? pathToFileURL(process.env.RUNS_DIR + '/') : here('./runs/')
 await mkdir(folder, { recursive: true })
-for (const file of await readdir(folder)) if (file.endsWith('.json')) runs.set(file.slice(0, -5), { events: JSON.parse(await readFile(new URL(file, folder), 'utf8')), listeners: new Set() })
+for (const file of await readdir(folder)) if (file.endsWith('.json')) try {
+  const events = JSON.parse(await readFile(new URL(file, folder), 'utf8'))
+  if (events[0]?.type !== 'run.started') throw new Error('no start')
+  runs.set(file.slice(0, -5), { events, listeners: new Set() })
+} catch { console.warn(`Skipped a saved run that can't be read: ${file}`) }
 
 const port = Number(process.env.PORT) || 4200
 const busy = () => [...runs.values()].some((run) => run.stop)
@@ -32,7 +36,9 @@ async function work(id: string, run: Run, job: (tools: Parameters<typeof runRese
   run.stop = undefined
   for (const listener of run.listeners) listener.end('event: done\ndata: {}\n\n')
   run.listeners.clear()
-  await writeFile(new URL(`${id}.json`, folder), JSON.stringify(run.events, null, 1))
+  // Written under another name first, so quitting halfway never leaves a damaged run.
+  const file = new URL(`${id}.json`, folder), draft = new URL(`${id}.draft`, folder)
+  try { await writeFile(draft, JSON.stringify(run.events, null, 1)); await rename(draft, file) } catch (error) { console.error(`Couldn't save this run: ${(error as Error).message}`) }
 }
 
 const files: Record<string, [URL, string]> = {
@@ -47,10 +53,10 @@ createServer(async (request, response) => {
   const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/
   const origin = request.headers.origin
   if (!local.test(request.headers.host ?? '') || (origin && !local.test(origin.replace(/^http:\/\//, '')))) return send(response, 403, { message: 'Local use only.' })
-  const { pathname, searchParams } = new URL(request.url!, 'http://localhost')
-  const [, id, action] = /^\/api\/runs\/([\w-]+)(?:\/(\w+))?$/.exec(pathname) ?? []
-  const run = runs.get(id)
   try {
+    const { pathname, searchParams } = new URL(request.url!, 'http://localhost')
+    const [, id, action] = /^\/api\/runs\/([\w-]+)(?:\/(\w+))?$/.exec(pathname) ?? []
+    const run = runs.get(id)
     if (request.method === 'GET' && Object.hasOwn(files, pathname)) {
       const [file, type] = files[pathname]
       return response.writeHead(200, { 'content-type': type, 'cache-control': type === 'font/woff2' ? 'max-age=86400' : 'no-cache', 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src data:" }).end(await readFile(file))

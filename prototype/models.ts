@@ -18,6 +18,8 @@ function within<T>(work: Promise<T>, ms: number, signal: AbortSignal): Promise<T
 }
 /** Both free plans have a daily limit, and its answer says how many seconds to wait. */
 export const limitMessage = (seconds: number) => `The free AI limit is used up. Try again in about ${seconds < 5400 ? `${Math.ceil(seconds / 60)} minutes` : `${Math.round(seconds / 3600)} hours`}.`
+const wrongKey = (service: string, name: string) => `${service} refused the API key. Check ${name} in the .env file, then start Scout again.`
+const noConnection = "Scout couldn't reach the AI service. Check your internet connection, then try again."
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
 export function createAsk(geminiKey?: string, groqKey?: string): Ask {
@@ -38,7 +40,8 @@ export function createAsk(geminiKey?: string, groqKey?: string): Ask {
         method: 'POST', signal, headers: { authorization: `Bearer ${groqKey}`, 'content-type': 'application/json' },
         body: JSON.stringify({ model: QWEN, max_completion_tokens: 3000, messages: [{ role: 'system', content: system }, { role: 'user', content: input }],
           response_format: { type: 'json_schema', json_schema: { name: 'answer', schema } } }),
-      }), 45_000, signal)
+      }).catch(() => { signal.throwIfAborted(); throw new Error(noConnection) }), 45_000, signal)
+      if (response.status === 401 || response.status === 403) throw new Error(wrongKey('Groq', 'GROQ_API_KEY'))
       const body = await response.json() as { choices?: { message: { content: string } }[]; usage?: { total_tokens: number } }
       if (response.ok) return { text: body.choices?.[0]?.message.content ?? '', tokens: body.usage?.total_tokens ?? 0 }
       const wait = Number(response.headers.get('retry-after') ?? 15)
@@ -63,8 +66,9 @@ export function createAsk(geminiKey?: string, groqKey?: string): Ask {
           signal.throwIfAborted()
           const { status, headers, message } = error as { status?: number; headers?: Headers; message: string }
           const wait = status === 429 ? Number(headers?.get('retry-after')) || 0 : 0
-          if (!groqKey) throw new Error(wait > 60 ? limitMessage(wait) : 'Gemini is busy or too slow right now.')
-          onSwitch?.(message === 'too slow' ? 'Gemini was too slow, asking Qwen' : wait > 60 ? 'Gemini’s free limit is used up, asking Qwen' : 'Gemini was busy, asking Qwen')
+          const badKey = status === 401 || status === 403 || (status === 400 && /api key/i.test(message)), offline = !status && message !== 'too slow'
+          if (!groqKey) throw new Error(badKey ? wrongKey('Gemini', 'GEMINI_API_KEY') : offline ? noConnection : wait > 60 ? limitMessage(wait) : 'Gemini is busy or too slow right now.')
+          onSwitch?.(badKey ? 'Gemini refused the API key, asking Qwen' : offline ? 'Gemini couldn’t be reached, asking Qwen' : message === 'too slow' ? 'Gemini was too slow, asking Qwen' : wait > 60 ? 'Gemini’s free limit is used up, asking Qwen' : 'Gemini was busy, asking Qwen')
           useGemini = false
           attempt--
           continue

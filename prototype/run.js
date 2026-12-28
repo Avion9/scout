@@ -3,7 +3,7 @@ export const AGENTS = [['Researcher', 'Researcher', 'Chooses pages to read'], ['
 export const PLANNERS = [['Architect', 'Architect', 'Decides the parts'], ['Frontend planner', 'Frontend planner', 'Waiting for the Architect'], ['Backend planner', 'Backend planner', 'Waiting for the Architect']]
 
 export function readRun(events) {
-  const s = { calls: [], pages: 0, evidence: [], ideas: [], blueprints: {}, failedPlans: {}, status: 'working', length: 0 }
+  const s = { calls: [], pages: 0, evidence: [], ideas: [], blueprints: {}, failedPlans: {}, planning: null, status: 'working', length: 0 }
   for (const e of events) {
     const call = e.callId && s.calls.find((c) => c.callId === e.callId && !c.end)
     if (e.type === 'run.started') Object.assign(s, { company: e.company, url: e.url, began: e.at })
@@ -19,7 +19,8 @@ export function readRun(events) {
     if (e.type === 'choice.ready') Object.assign(s, { status: 'choosing', length: e.at - s.began })
     if (e.type === 'run.failed') Object.assign(s, { status: 'failed', message: e.message })
     if (e.type === 'run.stopped') s.status = 'stopped'
-    if (e.type === 'idea.chosen') delete s.failedPlans[e.ideaId]
+    if (e.type === 'idea.chosen') { delete s.failedPlans[e.ideaId]; s.planning = e.ideaId }
+    if (e.type === 'blueprint.ready' || e.type === 'blueprint.failed') s.planning = null
     if (e.type === 'blueprint.ready') s.blueprints[e.ideaId] = e.blueprint
     if (e.type === 'blueprint.failed') s.failedPlans[e.ideaId] = e.message
   }

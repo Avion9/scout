@@ -58,6 +58,7 @@ The code decides the order of the steps, and the agents decide what goes into th
 - **Answers are checked before use.** Each one must match a schema and pass its own rules. For example, a diagram can't connect parts that don't exist. If an answer fails, the agent is told what was wrong and tries again.
 - **One model can fail without stopping the run.** If Gemini is busy, slow or at its limit, Qwen takes over, and the screen says so.
 - **A run is a list of events.** The live screen, the replay and the saved runs all come from the same list.
+- **Websites can't reach into your network.** Every address, also after a redirect, is checked while connecting. Private addresses are refused, and each page has a size and time limit.
 - **Website text is treated as data.** Agents are told not to follow instructions in it, and the page never shows it as HTML.
 
 ## Run it
@@ -79,17 +80,17 @@ Scout is a working prototype for your own computer. It isn't ready to be put onl
 - **Websites:** in a test with 40 addresses, Scout could read 29. The others refuse automated readers, need JavaScript or didn't answer. You can paste text from those websites instead.
 - **Free AI plans:** Gemini's daily limit is enough for about two searches. After that Qwen takes over, which is slower and gives weaker ideas.
 - **Ideas are suggestions.** The quotes are real, but the problems are the AI's guesses.
-- **Not included yet:** `robots.txt` support, full protection against private network addresses, and a comparison with a single prompt.
+- **Not included yet:** `robots.txt` support and a comparison with a single prompt.
 
 ## Built with
 
-TypeScript on Node.js, Gemini 3.6 Flash, Qwen 3.8 on Groq, Zod and Cheerio. The interface is plain HTML, CSS and JavaScript.
+TypeScript on Node.js, Gemini 3.6 Flash, Qwen 3.8 on Groq, Zod and htmlparser2. The interface is plain HTML, CSS and JavaScript.
 
 | Where | What |
 |---|---|
 | [`prototype/engine.ts`](prototype/engine.ts) | The agents and the order they work in |
 | [`prototype/models.ts`](prototype/models.ts) | Asks the models, checks answers and switches to the backup |
-| [`prototype/site.ts`](prototype/site.ts) | Reads the website |
+| [`prototype/site.ts`](prototype/site.ts) | Reads the website safely |
 | [`prototype/index.html`](prototype/index.html) | The interface |
 | [`docs/`](docs) | The design, the plan and the comparison of free models |
 

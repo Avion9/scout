@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as z from 'zod'
-import { locate, realQuotes, runResearch } from './engine.ts'
+import { locate, realQuotes, runBlueprint, runResearch } from './engine.ts'
 import { createAsk, limitMessage, type Ask } from './models.ts'
 import { headline, planCalls, readRun, said } from './run.js'
 
@@ -57,4 +57,41 @@ test('a used-up free limit is explained, with the time to wait', async (t) => {
   assert.equal(limitMessage(39_240), 'The free AI limit is used up. Try again in about 11 hours.')
   t.mock.method(globalThis, 'fetch', async () => new Response('{}', { status: 429, headers: { 'retry-after': '1200' } }))
   await assert.rejects(createAsk(undefined, 'key')({ instructions: '', data: {}, schema: z.object({}), signal: new AbortController().signal }), /limit is used up\. Try again in about 20 minutes/)
+})
+
+test('says whether the key or the connection to the AI is the problem', async (t) => {
+  const request = { instructions: '', data: {}, schema: z.object({}), signal: new AbortController().signal }
+  const answer = t.mock.method(globalThis, 'fetch', async () => new Response('{"error":{"code":400,"message":"API key not valid. Please pass a valid API key."}}', { status: 400, headers: { 'content-type': 'application/json' } }))
+  await assert.rejects(createAsk('bad')(request), /Check GEMINI_API_KEY/)
+  answer.mock.mockImplementation(async () => new Response('{}', { status: 401 }))
+  await assert.rejects(createAsk(undefined, 'bad')(request), /Check GROQ_API_KEY/)
+  answer.mock.mockImplementation(async () => { throw new TypeError('fetch failed') })
+  await assert.rejects(createAsk(undefined, 'key')(request), /couldn't reach the AI/)
+  await assert.rejects(createAsk('key')(request), /couldn't reach the AI/)
+  const events: { type: string; [key: string]: unknown }[] = []
+  await runResearch({ ask: createAsk(undefined, 'key'), load: async () => ({ page, links: [] }), emit: (event) => events.push(event), signal: request.signal }, 'A', page.url)
+  assert.match(String(events.at(-1)!.message), /couldn't reach the AI/)
+})
+
+test('reads the first links when the Researcher chooses none that exist', async () => {
+  const read: string[] = []
+  const ask = (async ({ instructions }: { instructions: string }) => { if (instructions.startsWith('You choose')) return { value: { picks: [{ linkNumber: 99, reason: 'r' }] }, tokens: 1, model: 'fake' }; throw new Error('enough') }) as unknown as Ask
+  await runResearch({ ask, load: async (url) => { read.push(url); return { page: { ...page, url }, links: [{ number: 1, url: 'https://a.example/help', text: 'Help' }] } }, emit: () => {}, signal: new AbortController().signal }, 'A', page.url)
+  assert.deepEqual(read, [page.url, 'https://a.example/help'])
+})
+
+test('when one planner fails, the other stops before the plan is reported as failed', async () => {
+  const events: { type: string; [key: string]: unknown }[] = []
+  let stopped = false
+  const ask = (async ({ instructions, signal }: { instructions: string; signal: AbortSignal }) => {
+    if (instructions.startsWith('You design')) return { value: { components: [], api: [] }, tokens: 1, model: 'fake' }
+    if (instructions.startsWith('You plan the screens')) throw new Error('broken')
+    await new Promise((done, fail) => { setTimeout(done, 300); signal.addEventListener('abort', () => { stopped = true; fail(new Error('stopped')) }) })
+    return { value: { models: [] }, tokens: 1, model: 'fake' }
+  }) as unknown as Ask
+  await runBlueprint({ ask, load: async () => ({ page, links: [] }), emit: (event) => events.push(event), signal: new AbortController().signal }, 'A', 's', { id: 'x' } as Parameters<typeof runBlueprint>[3])
+  assert.deepEqual([stopped, events.at(-1)], [true, { type: 'blueprint.failed', ideaId: 'x', message: 'broken' }])
+  const length = events.length
+  await new Promise((done) => setTimeout(done, 400))
+  assert.equal(events.length, length)
 })

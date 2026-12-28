@@ -158,11 +158,12 @@ async function research(tools: Tools, company: string, url: string) {
   read(home)
 
   if (links.length) {
-    let chosen = links.slice(0, 5)
+    type Picked = z.infer<typeof Picks>['picks']
+    const pick = (picks: Picked) => { const own = links.filter((link) => picks.some((one) => one.linkNumber === link.number)); return (own.length ? own : links).slice(0, 5) }
+    let chosen = pick([])
     try {
-      const { picks } = await work(tools, 'Researcher', { instructions: RESEARCHER, data: { company, links }, schema: Picks }, ({ picks }) => `Chose ${count(Math.min(picks.length, 5), 'page')}`)
-      const wanted = new Set(picks.map((pick) => pick.linkNumber))
-      chosen = links.filter((link) => wanted.has(link.number)).slice(0, 5)
+      const { picks } = await work(tools, 'Researcher', { instructions: RESEARCHER, data: { company, links }, schema: Picks }, ({ picks }) => `Chose ${count(pick(picks).length, 'page')}`)
+      chosen = pick(picks)
     } catch { signal.throwIfAborted() }
     const results = await Promise.allSettled(chosen.map((link) => load(link.url, signal)))
     results.forEach((result, i) => {
@@ -233,10 +234,14 @@ async function plan(tools: Tools, company: string, summary: string, idea: Idea) 
   }, (value) => `${value.components.length} components, ${count(value.api.length, 'API call')}`, extra)
   const shared = { idea, summary: architecture.summary, stack: architecture.stack, components: architecture.components, api: architecture.api }
   const known = (ids: string[]) => ids.every((id) => architecture.api.some((call) => call.id === id))
-  const [frontend, backend] = await Promise.all([
-    work(tools, 'Frontend planner', { instructions: FRONTEND, data: shared, schema: Frontend, check: (value) => value.screens.every((screen) => known(screen.apiIds)) ? null : 'Use only the given API IDs.' }, (value) => count(value.screens.length, 'screen'), extra),
-    work(tools, 'Backend planner', { instructions: BACKEND, data: shared, schema: Backend, check: (value) => known(value.endpoints.map((endpoint) => endpoint.apiId)) ? null : 'Use only the given API IDs.' }, (value) => count(value.models.length, 'data model'), extra),
-  ])
+  // When one planner fails there is no plan, so the other stops too.
+  const stop = new AbortController(), both = { ...tools, signal: AbortSignal.any([tools.signal, stop.signal]) }
+  const planners = [
+    work(both, 'Frontend planner', { instructions: FRONTEND, data: shared, schema: Frontend, check: (value) => value.screens.every((screen) => known(screen.apiIds)) ? null : 'Use only the given API IDs.' }, (value) => count(value.screens.length, 'screen'), extra),
+    work(both, 'Backend planner', { instructions: BACKEND, data: shared, schema: Backend, check: (value) => known(value.endpoints.map((endpoint) => endpoint.apiId)) ? null : 'Use only the given API IDs.' }, (value) => count(value.models.length, 'data model'), extra),
+  ] as const
+  for (const planner of planners) planner.catch(() => stop.abort())
+  const [frontend, backend] = await Promise.all(planners).finally(() => Promise.allSettled(planners))
   tools.emit({ type: 'blueprint.ready', ideaId: idea.id, blueprint: { ...architecture, ...frontend, ...backend } })
 }
 
@@ -244,7 +249,7 @@ export async function runResearch(tools: Tools, company: string, url: string) {
   tools.emit({ type: 'run.started', company, url })
   try { await research(tools, company, url) } catch (error) {
     if (tools.signal.aborted) tools.emit({ type: 'run.stopped' })
-    else tools.emit({ type: 'run.failed', message: /fetch failed|timeout/i.test((error as Error).message) ? "Scout couldn't reach this website. Check the address." : (error as Error).message })
+    else tools.emit({ type: 'run.failed', message: (error as Error).message })
   }
 }
 export async function runBlueprint(tools: Tools, company: string, summary: string, idea: Idea) {

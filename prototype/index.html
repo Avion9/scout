@@ -426,13 +426,16 @@ const frame = (idea, ...content) => h('div', { class: 'build' }, h('button', { c
 /* No plan yet: ask for one and show the three agents making it. */
 function making(idea) {
   const run = D, box = h('div', { class: 'making' }), stop = h('button', { class: 'text', onclick: () => api(`/api/runs/${run.id}/stop`, {}).catch(() => {}) }, 'Stop')
-  let problem = ''
+  let problem = '', asked = run.planning === idea.id, waiting = false
   main.replaceChildren(frame(idea, box))
-  const ask = async () => { problem = ''; delete run.failedPlans[idea.id]; try { await api(`/api/runs/${run.id}/blueprints`, { ideaId: idea.id }); follow(run) } catch (error) { problem = error.message } draw() }
+  const ask = async () => { problem = ''; asked = true; delete run.failedPlans[idea.id]; try { await api(`/api/runs/${run.id}/blueprints`, { ideaId: idea.id }); follow(run) } catch (error) { problem = error.message } draw() }
   const draw = () => {
     clearInterval(timer)
     const failed = problem || run.failedPlans[idea.id]
     if (failed) return box.replaceChildren(h('p', { role: 'alert', style: 'margin-bottom:20px' }, failed), h('button', { class: 'go', onclick: ask }, 'Try again'))
+    // Only one plan is made at a time.
+    waiting = !asked
+    if (waiting) return box.replaceChildren(h('p', { role: 'status' }, `Scout is still finishing the plan for “${run.ideas.find((i) => i.id === run.planning)?.title ?? 'another idea'}”. This one starts right after it.`))
     const tick = () => {
       const calls = planCalls(run.calls, idea.id), from = calls[0]?.start ?? Date.now() - run.began, now = Date.now() - run.began, planners = calls.some((c) => c.name !== 'Architect')
       box.replaceChildren(h('p', { role: 'status', style: 'margin-bottom:20px;font-size:20px' }, planners ? 'Two agents are planning the screens and the backend at the same time' : 'The Architect is deciding which parts are needed'),
@@ -440,7 +443,7 @@ function making(idea) {
     }
     tick(); timer = setInterval(tick, 200)
   }
-  refresh = () => { if (run.blueprints[idea.id]) swap(route); else if (run.failedPlans[idea.id]) draw() }
+  refresh = () => { if (run.blueprints[idea.id]) swap(route); else if (run.failedPlans[idea.id]) draw(); else if (waiting && !run.working) ask() }
   run.working || run.failedPlans[idea.id] ? draw() : ask()
 }
 function build(id, tab) {

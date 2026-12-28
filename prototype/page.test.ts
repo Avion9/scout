@@ -109,6 +109,20 @@ test('both switches end on the last choice, keep the keyboard focus and follow t
   await send('Emulation.setEmulatedMedia', { features: [] })
 })
 
+test('a second plan says that it waits, and starts when the first is over', { skip }, async () => {
+  await open('#/run/new-run'); await shows('.idea h1', 'Try First')
+  await page(`window.asked = []; window.fetch = async (_, options) => { asked.push(JSON.parse(options.body).ideaId); return Response.json({}) }
+    window.EventSource = class { constructor() { window.stream = this } addEventListener(type, run) { this[type] = run } close() {} }
+    window.tell = (event) => stream.onmessage({ data: JSON.stringify({ at: Date.now(), ...event }) })
+    location.hash = '#/run/new-run/build/internal-1'`)
+  await shows('.making', 'The Architect'); await page(`tell({ type: 'idea.chosen', ideaId: 'internal-1' })`)
+  await page(`location.hash = '#/run/new-run/build/product-1'`)
+  await shows('.build h1', 'Try Third'); await shows('.making', 'Try Second')
+  assert.deepEqual(await page('return asked'), ['internal-1'])
+  await page(`tell({ type: 'blueprint.failed', ideaId: 'internal-1', message: 'm' }); stream.done()`)
+  await shows('.making', 'The Architect'); assert.deepEqual(await page('return asked'), ['internal-1', 'product-1'])
+})
+
 test('runs from before the plain texts still open', { skip }, async () => {
   await open('#/run/old-run'); await shows('.idea', 'The problem.'); await shows('.idea', 'The solution.')
   await click('Why this idea?'); await shows('dialog mark', 'Zitat')
