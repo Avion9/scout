@@ -41,14 +41,15 @@ export function createAsk(geminiKey?: string, groqKey?: string, own?: OwnModel |
   async function askOwn({ key, model, url }: OwnModel, system: string, input: string, schema: object, signal: AbortSignal): Promise<Raw> {
     const failed = (message: string, reason: string) => Object.assign(new Error(message), { reason })
     const wrongAddress = () => failed('AI_URL doesn\'t lead to an AI service. Check it in the .env file, then start Scout again.', 'AI_URL doesn’t lead to an AI service')
-    const limit = AbortSignal.timeout(120_000)
+    const limit = AbortSignal.timeout(120_000), drop = AbortSignal.any([signal, limit])
     let response: Response, text: string
     try {
       response = await fetch(`${url}/chat/completions`, {
-        method: 'POST', redirect: 'error', signal: AbortSignal.any([signal, limit]), headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+        method: 'POST', redirect: 'error', signal: drop, headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
         body: JSON.stringify({ model, messages: [{ role: 'system', content: system }, { role: 'user', content: input }], response_format: { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema } } }),
       })
-      text = await response.text()
+      // Node can lose the signal's hold on an answer that has started, so the reading gets the signal too.
+      text = response.body ? await new Response(response.body.pipeThrough(new TransformStream(), { signal: drop })).text() : ''
     } catch {
       throw limit.aborted ? failed('Your AI model took longer than two minutes.', `${model} was too slow`)
         : failed('Scout couldn\'t reach your AI service. Check AI_URL in the .env file and your internet connection.', `${model} couldn’t be reached`)
@@ -59,7 +60,7 @@ export function createAsk(geminiKey?: string, groqKey?: string, own?: OwnModel |
     const status = !response.ok ? response.status : body?.error ? Number(body.error.code) || 500 : 200
     if (status === 401 || status === 403) throw failed('The AI service refused your key. Check AI_KEY in the .env file, then start Scout again.', `${model} refused the key`)
     if (status === 402) throw failed('Your account with the AI service has no credit left.', `${model} has no credit left`)
-    if (status === 429 || status >= 500) throw failed('Your AI model is busy or at its limit right now. Try again later.', `${model} is busy or at its limit`)
+    if (status === 429 || status >= 500) throw failed('Your AI model is busy, or your account has no credit left or reached its limit. Check your account with the AI service, or try again later.', `${model} is busy or at its limit`)
     if (status !== 200) throw failed('The AI service didn\'t accept the request. Check AI_MODEL and AI_URL in the .env file, then start Scout again.', `${model} didn’t accept the request`)
     if (!Array.isArray(body?.choices)) throw wrongAddress()
     return { text: body.choices[0]?.message?.content ?? '', tokens: body.usage?.total_tokens ?? 0 }
@@ -98,6 +99,7 @@ export function createAsk(geminiKey?: string, groqKey?: string, own?: OwnModel |
     let note = ''
     // The models that have a key, in the order to try them.
     const order = [own && 'own', gemini && 'gemini', groqKey && 'qwen'].filter(Boolean)
+    const askNext = (reason: string) => { onSwitch?.(`${reason}, asking ${order[1] === 'gemini' ? 'Gemini' : 'Qwen'}`); order.shift() }
     for (let attempt = 1; attempt <= 3; attempt++) {
       signal.throwIfAborted()
       let raw: Raw
@@ -107,8 +109,7 @@ export function createAsk(geminiKey?: string, groqKey?: string, own?: OwnModel |
         try { raw = await askOwn(own, system + note, JSON.stringify(data), form, signal) } catch (error) {
           signal.throwIfAborted()
           if (order.length === 1) throw error
-          onSwitch?.(`${(error as { reason: string }).reason}, asking ${order[1] === 'gemini' ? 'Gemini' : 'Qwen'}`)
-          order.shift()
+          askNext((error as { reason: string }).reason)
           attempt--
           continue
         }
@@ -138,6 +139,12 @@ export function createAsk(geminiKey?: string, groqKey?: string, own?: OwnModel |
         if (!problem) return order[0] === 'own' ? { value, tokens, model: own!.model, own: true } : { value, tokens, model: order[0] === 'gemini' ? 'Gemini 3.6 Flash' : 'Qwen 3.8' }
       } catch (error) { problem = (error as Error).message.slice(0, 300) }
       note = `\n\nYour last answer had this problem. Fix it: ${problem}`
+      if (attempt === 3 && own && order[0] === 'own') {
+        if (order.length === 1) throw new Error('Your AI model gave no usable answer. Try again, or choose another AI_MODEL in the .env file.')
+        askNext(`${own.model} gave no usable answer`)
+        note = ''
+        attempt = 0
+      }
     }
     throw new Error('The model gave no usable answer.')
   }

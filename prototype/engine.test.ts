@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { test } from 'node:test'
+import { setFlagsFromString } from 'node:v8'
+import { runInNewContext } from 'node:vm'
 import * as z from 'zod'
 import { locate, realQuotes, runBlueprint, runResearch } from './engine.ts'
 import { createAsk, limitMessage, readOwnModel, type Ask } from './models.ts'
@@ -109,7 +113,7 @@ test('asks the own model first, in the form every service accepts', async (t) =>
 
 test('when the own model fails, says why and asks the next one', async (t) => {
   const error = (status: number) => () => new Response('{"error":{"message":"Wrong key k-secret"}}', { status })
-  const refused = ['The AI service refused your key. Check AI_KEY in the .env file, then start Scout again.', 'big-1 refused the key'], unaccepted = ['The AI service didn\'t accept the request. Check AI_MODEL and AI_URL in the .env file, then start Scout again.', 'big-1 didn’t accept the request'], busy = ['Your AI model is busy or at its limit right now. Try again later.', 'big-1 is busy or at its limit']
+  const refused = ['The AI service refused your key. Check AI_KEY in the .env file, then start Scout again.', 'big-1 refused the key'], unaccepted = ['The AI service didn\'t accept the request. Check AI_MODEL and AI_URL in the .env file, then start Scout again.', 'big-1 didn’t accept the request'], busy = ['Your AI model is busy, or your account has no credit left or reached its limit. Check your account with the AI service, or try again later.', 'big-1 is busy or at its limit']
   const cases: [string, (init: RequestInit) => Response, string[]][] = [
     ...[401, 403].map((n) => [`${n}`, error(n), refused] as [string, () => Response, string[]]),
     ...[400, 404].map((n) => [`${n}`, error(n), unaccepted] as [string, () => Response, string[]]),
@@ -147,6 +151,36 @@ test('stopping a run drops the request to the own model and asks no other', asyn
   t.mock.method(globalThis, 'fetch', (url: string, init: RequestInit) => new Promise((_, fail) => { asked.push(url); init.signal!.addEventListener('abort', () => fail(init.signal!.reason)); stop.abort() }))
   await assert.rejects(createAsk(undefined, 'groq', own)({ instructions: '', data: {}, schema: z.object({}), signal: stop.signal }))
   assert.deepEqual(asked, ['https://ai.example/v1/chat/completions'])
+})
+
+test('an own model that never gives a usable answer makes way for the next one', async (t) => {
+  const asked: string[] = [], reasons: string[] = []
+  t.mock.method(globalThis, 'fetch', async (url: string) => { const mine = url.startsWith(own.url); asked.push(mine ? 'own' : 'qwen'); return chat(mine ? '```json\n{}\n```' : '{}') })
+  const request = { instructions: '', data: {}, schema: z.object({}), signal: new AbortController().signal, onSwitch: (reason: string) => reasons.push(reason) }
+  assert.deepEqual(await createAsk(undefined, 'groq', own)(request), { value: {}, tokens: 20, model: 'Qwen 3.8' })
+  assert.deepEqual([asked.splice(0), reasons], [['own', 'own', 'own', 'qwen'], ['big-1 gave no usable answer, asking Qwen']])
+  await assert.rejects(createAsk(undefined, undefined, own)(request), { message: 'Your AI model gave no usable answer. Try again, or choose another AI_MODEL in the .env file.' })
+  assert.equal(asked.length, 3)
+})
+
+// Over a real connection: after the headers, Node can lose the link between the signal and the answer when it frees memory.
+test('the time limit and Stop also end an answer that has already started', async (t) => {
+  setFlagsFromString('--expose-gc')
+  const free = setInterval(runInNewContext('gc'), 20), closed: string[] = []
+  const service = createServer((request, response) => { response.on('close', () => closed.push(request.url!)); response.writeHead(200).write(' ') })
+  await new Promise<void>((done) => service.listen(0, done))
+  t.after(() => { clearInterval(free); service.closeAllConnections(); service.close() })
+  const timeout = AbortSignal.timeout.bind(AbortSignal), ms = { limit: 400, stop: 60_000 }
+  for (const name of ['limit', 'stop'] as const) {
+    const mock = t.mock.method(AbortSignal, 'timeout', () => timeout(ms[name])), stop = new AbortController()
+    if (name === 'stop') setTimeout(() => stop.abort(), 400)
+    const work = createAsk(undefined, undefined, { ...own, url: `http://localhost:${(service.address() as AddressInfo).port}/${name}` })({ instructions: '', data: {}, schema: z.object({}), signal: stop.signal })
+    const end = await Promise.race([work.then(() => 'answered', (error) => error.message as string), new Promise((done) => setTimeout(done, 3000, 'still waiting'))])
+    mock.mock.restore()
+    assert.match(String(end), name === 'limit' ? /took longer than two minutes/ : /abort/)
+    await new Promise((done) => setTimeout(done, 100))
+    assert.ok(closed.some((url) => url.startsWith(`/${name}`)), `${name}: the service sees that the request is dropped`)
+  }
 })
 
 test('reads the first links when the Researcher chooses none that exist', async () => {

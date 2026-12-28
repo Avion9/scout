@@ -86,7 +86,7 @@ AI_URL=https://api.openai.com/v1
 It works with services that accept OpenAI's request format. For Claude, the address is `https://api.anthropic.com/v1`, and for OpenRouter `https://openrouter.ai/api/v1`.
 
 - **Order:** your model works first. If it fails, Gemini and then Qwen take over when you have their keys, and the screen says why.
-- **Cost:** your AI company charges you. A search takes 6 to 9 requests and a build plan takes 3, or more when an answer has to be corrected.
+- **Cost:** your AI company charges you. A search takes 6 to 10 requests and a build plan takes 3, or more when an answer has to be corrected.
 - **Your key** stays on your computer and is only sent to the address in `AI_URL`.
 - **Not tested with a real paid model yet,** only with a stand-in service. Anthropic describes this way of reaching Claude as meant mainly for testing and comparing models.
 

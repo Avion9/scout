@@ -17,7 +17,7 @@ AI_URL=https://api.openai.com/v1
 ## How it behaves
 
 - **Order:** their model, then Gemini, then Qwen on Groq. Models without a key are skipped. Without the three lines, nothing changes.
-- **When their model fails** (wrong key, unknown model, busy, no connection, or no answer within two minutes), that agent continues with the next model, and the screen says why. The next agent tries their model first again.
+- **When their model fails** (wrong key, unknown model, busy, no credit, no connection, no answer within two minutes, or three answers that can't be used), that agent continues with the next model, and the screen says why. The next agent tries their model first again.
 - **Without a free key as backup,** the run stops with a message that names the line in `.env` to check: `AI_KEY`, `AI_MODEL` or `AI_URL`.
 - **If only one or two of the lines are filled in,** a search doesn't start. Scout names the missing line, so nobody thinks their model is used when it isn't.
 - **On screen,** each agent shows the name from `AI_MODEL` when that model answered. This needs a small addition: today the page doesn't show any model's name.
@@ -55,4 +55,4 @@ Real OpenAI and Claude models are not tested, because that needs a paid key. The
 
 ## README
 
-A short part, "Use your own model": the three lines, that their AI company charges for each request (6 to 9 for a search and 3 for a plan, more when an answer has to be corrected), and what has not been tested.
+A short part, "Use your own model": the three lines, that their AI company charges for each request (6 to 10 for a search and 3 for a plan, more when an answer has to be corrected), and what has not been tested.
