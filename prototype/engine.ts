@@ -139,8 +139,8 @@ async function work<T>({ ask, emit, signal }: Tools, name: string, request: Omit
   const callId = `c${++calls}`
   emit({ type: 'agent.started', callId, name, ...extra })
   try {
-    const { value, tokens, model } = await ask({ ...request, signal, onSwitch: (reason) => emit({ type: 'agent.switched', callId, reason }) })
-    emit({ type: 'agent.finished', callId, summary: describe(value), tokens, model })
+    const { value, tokens, model, own } = await ask({ ...request, signal, onSwitch: (reason) => emit({ type: 'agent.switched', callId, reason }) })
+    emit({ type: 'agent.finished', callId, summary: describe(value), tokens, model, own })
     return value
   } catch (error) {
     if (!signal.aborted) emit({ type: 'agent.failed', callId, message: (error as Error).message })

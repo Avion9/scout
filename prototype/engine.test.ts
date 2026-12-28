@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as z from 'zod'
 import { locate, realQuotes, runBlueprint, runResearch } from './engine.ts'
-import { createAsk, limitMessage, type Ask } from './models.ts'
+import { createAsk, limitMessage, readOwnModel, type Ask } from './models.ts'
 import { headline, planCalls, readRun, said } from './run.js'
 
 const page = { url: 'https://a.example/', title: 'A', text: 'Members get 24/7-access to every club in town. '.repeat(20) }
@@ -71,6 +71,77 @@ test('says whether the key or the connection to the AI is the problem', async (t
   const events: { type: string; [key: string]: unknown }[] = []
   await runResearch({ ask: createAsk(undefined, 'key'), load: async () => ({ page, links: [] }), emit: (event) => events.push(event), signal: request.signal }, 'A', page.url)
   assert.match(String(events.at(-1)!.message), /couldn't reach the AI/)
+})
+
+test('reads the settings for an own model, and explains what is wrong', () => {
+  const all = { AI_KEY: ' k ', AI_MODEL: 'big-1', AI_URL: 'https://ai.example/v1/chat/completions/' }
+  assert.equal(readOwnModel({ AI_KEY: '', AI_MODEL: ' ' }), null)
+  assert.deepEqual(readOwnModel(all), { key: 'k', model: 'big-1', url: 'https://ai.example/v1' })
+  assert.throws(() => readOwnModel({ ...all, AI_MODEL: ' ' }), /AI_MODEL is missing/)
+  assert.throws(() => readOwnModel({ AI_KEY: 'k' }), /AI_MODEL and AI_URL are missing/)
+  for (const AI_URL of ['http://ai.example/v1', 'http://localhost.ai.example/v1', 'ai.example']) assert.throws(() => readOwnModel({ ...all, AI_URL }), /AI_URL must start with https/)
+  assert.equal(readOwnModel({ ...all, AI_URL: 'http://localhost:11434/v1' })?.url, 'http://localhost:11434/v1')
+})
+
+const own = { key: 'k-secret', model: 'big-1', url: 'https://ai.example/v1' }
+const chat = (content: string) => Response.json({ choices: [{ message: { content } }], usage: { total_tokens: 5 } })
+
+test('asks the own model first, in the form every service accepts', async (t) => {
+  const sent: { url: string; init: RequestInit; body: any }[] = [], answers = ['{"picks":"wrong"}', '{"picks":[]}'], long = 'x'.repeat(5000)
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => { sent.push({ url, init, body: JSON.parse(String(init.body)) }); return chat(answers[sent.length - 1]) })
+  const schema = z.object({ picks: z.array(z.object({ n: z.number().int() })) })
+  assert.deepEqual(await createAsk('gemini', 'groq', own)({ instructions: 'Pick.', data: { text: long }, schema, signal: new AbortController().signal }), { value: { picks: [] }, tokens: 10, model: 'big-1', own: true })
+  assert.equal(sent.length, 2)
+  for (const { url, init, body } of sent) {
+    assert.equal(url, 'https://ai.example/v1/chat/completions')
+    assert.equal(new Headers(init.headers).get('authorization'), 'Bearer k-secret')
+    assert.deepEqual([body.model, init.redirect, body.response_format.type, body.response_format.json_schema.strict], ['big-1', 'error', 'json_schema', true])
+    assert.doesNotMatch(JSON.stringify(body.response_format), /minimum|maximum/)
+    assert.ok(body.messages[1].content.includes(long))
+  }
+  assert.match(sent[1].body.messages[0].content, /had this problem/)
+})
+
+test('when the own model fails, says why and asks the next one', async (t) => {
+  const error = (status: number) => () => new Response('{"error":{"message":"Wrong key k-secret"}}', { status })
+  const refused = ['The AI service refused your key. Check AI_KEY in the .env file, then start Scout again.', 'big-1 refused the key'], unaccepted = ['The AI service didn\'t accept the request. Check AI_MODEL and AI_URL in the .env file, then start Scout again.', 'big-1 didn’t accept the request'], busy = ['Your AI model is busy or at its limit right now. Try again later.', 'big-1 is busy or at its limit']
+  const cases: [string, (init: RequestInit) => Response, string[]][] = [
+    ...[401, 403].map((n) => [`${n}`, error(n), refused] as [string, () => Response, string[]]),
+    ...[400, 404].map((n) => [`${n}`, error(n), unaccepted] as [string, () => Response, string[]]),
+    ['402', error(402), ['Your account with the AI service has no credit left.', 'big-1 has no credit left']],
+    ...[429, 500, 529].map((n) => [`${n}`, error(n), busy] as [string, () => Response, string[]]),
+    ['200 with an error inside, as OpenRouter does', () => Response.json({ error: { code: 429, message: 'k-secret' } }), busy],
+    ['no connection', () => { throw new TypeError('fetch failed k-secret') }, ['Scout couldn\'t reach your AI service. Check AI_URL in the .env file and your internet connection.', 'big-1 couldn’t be reached']],
+    ['a web page', () => new Response('<html>k-secret</html>'), ['AI_URL doesn\'t lead to an AI service. Check it in the .env file, then start Scout again.', 'AI_URL doesn’t lead to an AI service']],
+    // The headers arrive and then nothing, until the time limit drops the request.
+    ['too slow', (init) => new Response(new ReadableStream({ start(body) { init.signal!.addEventListener('abort', () => body.error(init.signal!.reason)) } })), ['Your AI model took longer than two minutes.', 'big-1 was too slow']],
+  ]
+  let answer = cases[0][1], asked = 0, last: AbortSignal | undefined
+  t.mock.method(globalThis, 'fetch', async (url: unknown, init: RequestInit) => {
+    if (String(url).startsWith(own.url)) { asked++; last = init.signal!; return answer(init) }
+    return String(url).includes('groq.com') ? chat('{}') : new Response('{}', { status: 503 })
+  })
+  t.mock.method(AbortSignal, 'timeout', (ms: number) => { assert.equal(ms, 120_000); const stop = new AbortController(); setTimeout(() => stop.abort(new Error('time')), 10); return stop.signal })
+  const reasons: string[] = [], request = { instructions: '', data: {}, schema: z.object({}), signal: new AbortController().signal, onSwitch: (reason: string) => reasons.push(reason) }
+  for (const [name, stand, [message, reason]] of cases) {
+    answer = stand
+    await assert.rejects(createAsk(undefined, undefined, own)(request), { message }, name)
+    assert.equal(last!.aborted, name === 'too slow', name)
+    const { model, own: mine } = await createAsk(undefined, 'groq', own)(request)
+    assert.deepEqual([model, mine, reasons.splice(0)], ['Qwen 3.8', undefined, [`${reason}, asking Qwen`]], name)
+  }
+  answer = error(401); asked = 0
+  const ask = createAsk('gemini', 'groq', own)
+  await ask(request); await ask(request)
+  assert.equal(asked, 2)
+  assert.deepEqual([reasons[0], reasons[2]], ['big-1 refused the key, asking Gemini', 'big-1 refused the key, asking Gemini'])
+})
+
+test('stopping a run drops the request to the own model and asks no other', async (t) => {
+  const stop = new AbortController(), asked: string[] = []
+  t.mock.method(globalThis, 'fetch', (url: string, init: RequestInit) => new Promise((_, fail) => { asked.push(url); init.signal!.addEventListener('abort', () => fail(init.signal!.reason)); stop.abort() }))
+  await assert.rejects(createAsk(undefined, 'groq', own)({ instructions: '', data: {}, schema: z.object({}), signal: stop.signal }))
+  assert.deepEqual(asked, ['https://ai.example/v1/chat/completions'])
 })
 
 test('reads the first links when the Researcher chooses none that exist', async () => {
