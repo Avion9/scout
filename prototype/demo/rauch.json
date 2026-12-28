@@ -1,0 +1,2192 @@
+[
+ {
+  "seq": 1,
+  "at": 1798483776937,
+  "type": "run.started",
+  "company": "Rauch",
+  "url": "https://rauch.de/index.html"
+ },
+ {
+  "seq": 2,
+  "at": 1798483777569,
+  "type": "page.read",
+  "url": "https://rauch.de/index.html",
+  "title": "Düngerstreuer vom Hersteller | Präzise Düngung mit RAUCH",
+  "characters": 7795
+ },
+ {
+  "seq": 3,
+  "at": 1798483777569,
+  "type": "agent.started",
+  "callId": "c10",
+  "name": "Researcher"
+ },
+ {
+  "seq": 4,
+  "at": 1798483801313,
+  "type": "agent.finished",
+  "callId": "c10",
+  "summary": "Chose 5 pages",
+  "tokens": 3439,
+  "model": "Gemini 3.6 Flash"
+ },
+ {
+  "seq": 5,
+  "at": 1798483802153,
+  "type": "page.read",
+  "url": "https://rauch.de/duengerstreuer.html",
+  "title": "Düngerstreuer erklärt | Funktion & Vorteile | RAUCH",
+  "characters": 5203
+ },
+ {
+  "seq": 6,
+  "at": 1798483802153,
+  "type": "page.read",
+  "url": "https://rauch.de/service.html",
+  "title": "Die Serviceangebote von RAUCH",
+  "characters": 722
+ },
+ {
+  "seq": 7,
+  "at": 1798483802153,
+  "type": "page.read",
+  "url": "https://rauch.de/service/kunden-service/endkunden-support.html",
+  "title": "Endkunden Support",
+  "characters": 1216
+ },
+ {
+  "seq": 8,
+  "at": 1798483802153,
+  "type": "page.read",
+  "url": "https://rauch.de/service/download-zentrum/faq.html",
+  "title": "FAQ",
+  "characters": 8000
+ },
+ {
+  "seq": 9,
+  "at": 1798483802153,
+  "type": "page.read",
+  "url": "https://rauch.de/haendlersuche.html",
+  "title": "Händlersuche",
+  "characters": 2613
+ },
+ {
+  "seq": 10,
+  "at": 1798483802153,
+  "type": "agent.started",
+  "callId": "c11",
+  "name": "Analyst"
+ },
+ {
+  "seq": 11,
+  "at": 1798483824533,
+  "type": "agent.finished",
+  "callId": "c11",
+  "summary": "7 real quotes, 1 removed",
+  "tokens": 11637,
+  "model": "Gemini 3.6 Flash"
+ },
+ {
+  "seq": 12,
+  "at": 1798483824539,
+  "type": "quotes.checked",
+  "kept": 7,
+  "removed": 1
+ },
+ {
+  "seq": 13,
+  "at": 1798483824539,
+  "type": "profile.ready",
+  "profile": {
+   "language": "de",
+   "summary": "Rauch develops and manufactures precision fertilizer spreaders and winter service machinery. The company serves farmers, agricultural contractors, large farming operations, and municipal service providers worldwide.",
+   "customers": [
+    "Farmers",
+    "Municipalities",
+    "Agricultural contractors",
+    "Large agricultural operations"
+   ],
+   "services": [
+    "Two-disc fertilizer spreaders",
+    "Pneumatic fertilizer spreaders",
+    "Large-area spreaders",
+    "Winter service spreaders",
+    "Spreading table database and mobile applications",
+    "Technical customer support and field service"
+   ],
+   "likelyProblems": [
+    {
+     "text": "Mobile application limitations prevent displaying split-table data, forcing operators to switch between web and mobile tools.",
+     "evidenceIds": [
+      "e5",
+      "e6"
+     ]
+    },
+    {
+     "text": "Automatic weight and speed mass-flow regulation fails on fine seeds, requiring manual scale configuration.",
+     "evidenceIds": [
+      "e4"
+     ]
+    },
+    {
+     "text": "Tractor hydraulic misconfigurations or oil flow drops during headland maneuvers interfere with background calibration routines.",
+     "evidenceIds": [
+      "e7"
+     ]
+    },
+    {
+     "text": "High manual effort needed to continuously perform thousands of physical tests for new fertilizer types.",
+     "evidenceIds": [
+      "e1"
+     ]
+    },
+    {
+     "text": "Customer service bottleneck during peak spreading seasons when coordinating urgent on-site technician deployments.",
+     "evidenceIds": [
+      "e3"
+     ]
+    }
+   ]
+  },
+  "evidence": [
+   {
+    "id": "e1",
+    "pageUrl": "https://rauch.de/index.html",
+    "quote": "Pro Jahr führt das Testhallen-Team etwa 3.000 Streuversuche durch.",
+    "before": "",
+    "after": " Wichtigstes Ziel der Versuche ist es, Einstellungsempfehlungen für neue Düngersorten zu ermitteln und in Streutabellen zu erfassen.",
+    "english": "Each year, the test hall team conducts about 3,000 spreading tests."
+   },
+   {
+    "id": "e2",
+    "pageUrl": "https://rauch.de/index.html",
+    "quote": "Auf der ganzen Welt vertrauen Landwirte, Kommunen, Großbetriebe sowie Lohnunternehmer auf die Qualität, Zuverlässigkeit und die lange Lebensdauer der RAUCH-Produkte.",
+    "before": "",
+    "after": "",
+    "english": "Farmers, municipalities, large enterprises, and contractors around the world rely on the quality, reliability, and long service life of RAUCH products."
+   },
+   {
+    "id": "e3",
+    "pageUrl": "https://rauch.de/service/kunden-service/endkunden-support.html",
+    "quote": "Unsere Spezialisten beantworten Ihre technischen Fragen, geben \"Erste Hilfe\" per E-Mail oder am Telefon und koordinieren den Einsatz vor Ort.",
+    "before": "Sie haben technische Fragen zu Ihrem RAUCH-Streuer? Mit dem RAUCH Online-Service-Formular erreichen Sie den RAUCH-Kundendienst direkt. ",
+    "after": "",
+    "english": "Our specialists answer your technical questions, provide 'first aid' by email or phone, and coordinate on-site service."
+   },
+   {
+    "id": "e4",
+    "pageUrl": "https://rauch.de/service/download-zentrum/faq.html",
+    "quote": "Gerade bei Feinsämereien ist eine ordentliche automatische Regelung nach Gewicht und Fahrgeschwindigkeit mit EMC-Regelung oder W- Wiegeregelung dann nicht mehr empfehlenswert.",
+    "before": "In diesem Fall wird auch kein Fließfaktor in der Streutabelle mehr angezeigt. ",
+    "after": " Stellen Sie Ihre Maschine im Menü des Streucomputers „Maschinen Einstellungen“ auf „Man-Skala“ um und geben Sie den Skalenwert aus der Streutabelle ein.",
+    "english": "Especially with fine seeds, proper automatic regulation based on weight and travel speed using EMC regulation or W weigh-scaling is no longer recommended."
+   },
+   {
+    "id": "e5",
+    "pageUrl": "https://rauch.de/service/download-zentrum/faq.html",
+    "quote": "Um nun für eine andere Arbeitsbreite Streutabellen zu finden, legen Sie in der App ein neues Maschinenprofil mit entsprechend niedrigerer Arbeitsbreite an.",
+    "before": "",
+    "after": "",
+    "english": "To find spreading tables for a different working width, create a new machine profile with a correspondingly lower working width in the app."
+   },
+   {
+    "id": "e6",
+    "pageUrl": "https://rauch.de/service/download-zentrum/faq.html",
+    "quote": "Diese Angaben findet man am besten in den Internet-Streutabellen, in der App besteht dafür leider zu wenig Anzeigemöglichkeit.",
+    "before": "",
+    "after": "",
+    "english": "This information is best found in the internet spreading tables, as there is unfortunately too little display space in the app."
+   },
+   {
+    "id": "e7",
+    "pageUrl": "https://rauch.de/service/download-zentrum/faq.html",
+    "quote": "Im Auslieferungszustand ist der AXIS-H auf Konstant-Strom eingestellt.",
+    "before": "",
+    "after": " Der große P-Kuppler für Power-Beyond-Anschluss liegt bei, die LS-Leitungs ist bereits vorhanden.",
+    "english": "In the delivery state, the AXIS-H is set to constant flow."
+   }
+  ]
+ },
+ {
+  "seq": 14,
+  "at": 1798483824539,
+  "type": "agent.started",
+  "callId": "c12",
+  "name": "Idea: customers",
+  "attempt": 1
+ },
+ {
+  "seq": 15,
+  "at": 1798483824539,
+  "type": "agent.started",
+  "callId": "c13",
+  "name": "Idea: daily work",
+  "attempt": 1
+ },
+ {
+  "seq": 16,
+  "at": 1798483824539,
+  "type": "agent.started",
+  "callId": "c14",
+  "name": "Idea: new offer",
+  "attempt": 1
+ },
+ {
+  "seq": 17,
+  "at": 1798483824781,
+  "type": "agent.switched",
+  "callId": "c13",
+  "reason": "Gemini’s free limit is used up, asking Qwen"
+ },
+ {
+  "seq": 18,
+  "at": 1798483825331,
+  "type": "agent.finished",
+  "callId": "c13",
+  "summary": "View field fixes inside the tractor",
+  "tokens": 1469,
+  "model": "Qwen 3.8"
+ },
+ {
+  "seq": 19,
+  "at": 1798483825331,
+  "type": "idea.proposed",
+  "idea": {
+   "id": "internal-1",
+   "angle": "internal",
+   "name": "Cubed manuals",
+   "title": "View field fixes inside the tractor",
+   "today": "Drivers and email staff guess fixes for hard problems like fine seeds. This slows down help and adds manual work.",
+   "withIdea": "Staff find the right fix immediately from a list. This prevents wrong guesswork and saves time in the cab.",
+   "how": "Build a local web tool that engineers access before sending a technician. It lists all known fixes for that machine model (like fine seed settings or default hydraulic flows) so the driver can read them in the cab or apply them before arrival.",
+   "evidenceIds": [
+    "e1",
+    "e3",
+    "e4",
+    "e7"
+   ]
+  },
+  "attempt": 1
+ },
+ {
+  "seq": 20,
+  "at": 1798483836182,
+  "type": "agent.finished",
+  "callId": "c14",
+  "summary": "Find spreader settings for custom fertilizers",
+  "tokens": 3566,
+  "model": "Gemini 3.6 Flash"
+ },
+ {
+  "seq": 21,
+  "at": 1798483836182,
+  "type": "idea.proposed",
+  "idea": {
+   "id": "product-1",
+   "angle": "product",
+   "name": "Blend Matcher",
+   "title": "Find spreader settings for custom fertilizers",
+   "today": "Farmers using custom fertilizer blends cannot find settings in standard tables. They must guess machine values and risk poor crop growth.",
+   "withIdea": "Farmers enter basic sample measurements to get accurate machine settings instantly. They save expensive fertilizer and ensure even spreading across their fields.",
+   "how": "Rauch probably keeps detailed records of past test hall runs. This tool takes user measurements of granule size and density, compares them against past test records, and returns matching machine configuration values.",
+   "evidenceIds": [
+    "e1"
+   ]
+  },
+  "attempt": 1
+ },
+ {
+  "seq": 22,
+  "at": 1798483843868,
+  "type": "agent.finished",
+  "callId": "c12",
+  "summary": "Configure fine seed settings in seconds",
+  "tokens": 3068,
+  "model": "Gemini 3.6 Flash"
+ },
+ {
+  "seq": 23,
+  "at": 1798483843868,
+  "type": "idea.proposed",
+  "idea": {
+   "id": "customers-1",
+   "angle": "customers",
+   "name": "Fine Seed Helper",
+   "title": "Configure fine seed settings in seconds",
+   "today": "When farmers spread fine seeds, automatic weight controls do not work well. Farmers must manually search tables and change machine computer settings themselves.",
+   "withIdea": "Farmers pick their fine seed to get the exact manual scale value instantly. They get quick steps to update their machine without extra web searches.",
+   "how": "Build a mobile component that detects fine seed selection, fetches the manual scale value from the spreading database, and presents clear step-by-step menu navigation for the machine control unit.",
+   "evidenceIds": [
+    "e4"
+   ]
+  },
+  "attempt": 1
+ },
+ {
+  "seq": 24,
+  "at": 1798483843868,
+  "type": "agent.started",
+  "callId": "c15",
+  "name": "Critic",
+  "attempt": 1
+ },
+ {
+  "seq": 25,
+  "at": 1798483844009,
+  "type": "agent.switched",
+  "callId": "c15",
+  "reason": "Gemini’s free limit is used up, asking Qwen"
+ },
+ {
+  "seq": 26,
+  "at": 1798483844635,
+  "type": "agent.finished",
+  "callId": "c15",
+  "summary": "Accepted 1 of 3",
+  "tokens": 1786,
+  "model": "Qwen 3.8"
+ },
+ {
+  "seq": 27,
+  "at": 1798483844635,
+  "type": "idea.judged",
+  "verdict": {
+   "ideaId": "customers-1",
+   "accepted": true,
+   "reason": "Directly solves the documented lack of display space for manual settings in the mobile app cited in the profile."
+  },
+  "attempt": 1
+ },
+ {
+  "seq": 28,
+  "at": 1798483844635,
+  "type": "idea.judged",
+  "verdict": {
+   "ideaId": "internal-1",
+   "accepted": false,
+   "reason": "The idea does not follow from the cited evidence, as the quotes address customer-facing adjustments rather than internal engineering workflows."
+  },
+  "attempt": 1
+ },
+ {
+  "seq": 29,
+  "at": 1798483844635,
+  "type": "idea.judged",
+  "verdict": {
+   "ideaId": "product-1",
+   "accepted": false,
+   "reason": "The company already provides a spreading tables database, which covers the existing offering aspect even if the new angle is subtle."
+  },
+  "attempt": 1
+ },
+ {
+  "seq": 30,
+  "at": 1798483844635,
+  "type": "agent.started",
+  "callId": "c16",
+  "name": "Idea: daily work",
+  "attempt": 2
+ },
+ {
+  "seq": 31,
+  "at": 1798483844636,
+  "type": "agent.started",
+  "callId": "c17",
+  "name": "Idea: new offer",
+  "attempt": 2
+ },
+ {
+  "seq": 32,
+  "at": 1798483844741,
+  "type": "agent.switched",
+  "callId": "c16",
+  "reason": "Gemini’s free limit is used up, asking Qwen"
+ },
+ {
+  "seq": 33,
+  "at": 1798483844774,
+  "type": "agent.switched",
+  "callId": "c17",
+  "reason": "Gemini’s free limit is used up, asking Qwen"
+ },
+ {
+  "seq": 34,
+  "at": 1798483845505,
+  "type": "agent.finished",
+  "callId": "c17",
+  "summary": "Track technician arrival times exactly",
+  "tokens": 1611,
+  "model": "Qwen 3.8"
+ },
+ {
+  "seq": 35,
+  "at": 1798483845505,
+  "type": "idea.proposed",
+  "idea": {
+   "id": "product-2",
+   "angle": "product",
+   "name": "Live Arrival",
+   "title": "Track technician arrival times exactly",
+   "today": "Farmers guess when help will arrive during urgent breakdowns. They waste hours waiting by the machine.",
+   "withIdea": "Farmers see precise arrival times and live updates. They plan work around repair visits instead of guessing.",
+   "how": "Deploy a simple scheduling tool that lets technicians block out travel and service windows. It sends live updates to customers before a technician arrives.",
+   "evidenceIds": [
+    "e3"
+   ]
+  },
+  "attempt": 2
+ },
+ {
+  "seq": 36,
+  "at": 1798483845660,
+  "type": "agent.finished",
+  "callId": "c16",
+  "summary": "Stop repeating identical physical tests",
+  "tokens": 3279,
+  "model": "Qwen 3.8"
+ },
+ {
+  "seq": 37,
+  "at": 1798483845660,
+  "type": "idea.proposed",
+  "idea": {
+   "id": "internal-2",
+   "angle": "internal",
+   "name": "Avoid re-tests",
+   "title": "Stop repeating identical physical tests",
+   "today": "Testers often repeat identical physical checks. This wastes valuable time in the test hall.",
+   "withIdea": "Staff see when a test was already run. They skip repeated work and focus on new fertilizers.",
+   "how": "Build a database for test records that flags duplicates. It alerts staff when a test setup matches a previous entry, stopping redundant physical checks.",
+   "evidenceIds": [
+    "e1"
+   ]
+  },
+  "attempt": 2
+ },
+ {
+  "seq": 38,
+  "at": 1798483845660,
+  "type": "agent.started",
+  "callId": "c18",
+  "name": "Critic",
+  "attempt": 2
+ },
+ {
+  "seq": 39,
+  "at": 1798483845761,
+  "type": "agent.switched",
+  "callId": "c18",
+  "reason": "Gemini’s free limit is used up, asking Qwen"
+ },
+ {
+  "seq": 40,
+  "at": 1798483845815,
+  "type": "agent.switched",
+  "callId": "c18",
+  "reason": "Waiting for Qwen’s free limit"
+ },
+ {
+  "seq": 41,
+  "at": 1798483852871,
+  "type": "agent.finished",
+  "callId": "c18",
+  "summary": "Accepted 2 of 2",
+  "tokens": 1676,
+  "model": "Qwen 3.8"
+ },
+ {
+  "seq": 42,
+  "at": 1798483852871,
+  "type": "idea.judged",
+  "verdict": {
+   "ideaId": "internal-2",
+   "accepted": true,
+   "reason": "The proposal uses existing test data to prevent redundant work, directly addressing the high volume of annual tests."
+  },
+  "attempt": 2
+ },
+ {
+  "seq": 43,
+  "at": 1798483852871,
+  "type": "idea.judged",
+  "verdict": {
+   "ideaId": "product-2",
+   "accepted": true,
+   "reason": "Adding live arrival updates to the existing on-site coordination service improves reliability without duplicating current tools."
+  },
+  "attempt": 2
+ },
+ {
+  "seq": 44,
+  "at": 1798483852872,
+  "type": "choice.ready",
+  "ideaIds": [
+   "customers-1",
+   "internal-2",
+   "product-2"
+  ]
+ },
+ {
+  "seq": 45,
+  "at": 1798501318867,
+  "type": "idea.chosen",
+  "ideaId": "customers-1"
+ },
+ {
+  "seq": 46,
+  "at": 1798501318867,
+  "type": "agent.started",
+  "callId": "c1",
+  "name": "Architect",
+  "ideaId": "customers-1"
+ },
+ {
+  "seq": 47,
+  "at": 1798501319329,
+  "type": "agent.switched",
+  "callId": "c1",
+  "reason": "Gemini’s free limit is used up, asking Qwen"
+ },
+ {
+  "seq": 48,
+  "at": 1798501322298,
+  "type": "agent.finished",
+  "callId": "c1",
+  "summary": "5 components, 2 API calls",
+  "tokens": 1218,
+  "model": "Qwen 3.8"
+ },
+ {
+  "seq": 49,
+  "at": 1798501322298,
+  "type": "agent.started",
+  "callId": "c2",
+  "name": "Frontend planner",
+  "ideaId": "customers-1"
+ },
+ {
+  "seq": 50,
+  "at": 1798501322299,
+  "type": "agent.started",
+  "callId": "c3",
+  "name": "Backend planner",
+  "ideaId": "customers-1"
+ },
+ {
+  "seq": 51,
+  "at": 1798501322426,
+  "type": "agent.switched",
+  "callId": "c2",
+  "reason": "Gemini’s free limit is used up, asking Qwen"
+ },
+ {
+  "seq": 52,
+  "at": 1798501322599,
+  "type": "agent.switched",
+  "callId": "c3",
+  "reason": "Gemini’s free limit is used up, asking Qwen"
+ },
+ {
+  "seq": 53,
+  "at": 1798501322698,
+  "type": "agent.switched",
+  "callId": "c3",
+  "reason": "Waiting for Qwen’s free limit"
+ },
+ {
+  "seq": 54,
+  "at": 1798501322881,
+  "type": "agent.finished",
+  "callId": "c2",
+  "summary": "2 screens",
+  "tokens": 753,
+  "model": "Qwen 3.8"
+ },
+ {
+  "seq": 55,
+  "at": 1798501334471,
+  "type": "agent.switched",
+  "callId": "c3",
+  "reason": "Waiting for Qwen’s free limit"
+ },
+ {
+  "seq": 56,
+  "at": 1798501377405,
+  "type": "agent.finished",
+  "callId": "c3",
+  "summary": "2 data models",
+  "tokens": 2021,
+  "model": "Qwen 3.8"
+ },
+ {
+  "seq": 57,
+  "at": 1798501377405,
+  "type": "blueprint.ready",
+  "ideaId": "customers-1",
+  "blueprint": {
+   "summary": "This first version lets farmers quickly find manual scale settings. It includes a simple mobile list and backend database. We must confirm the exact seed list and machine steps with the company.",
+   "plain": {
+    "steps": [
+     "User taps the app with their phone",
+     "They pick their fine seed from the list",
+     "The screen shows the correct number",
+     "They type the number into the machine"
+    ],
+    "see": "A clear screen shows the number to type in.",
+    "behind": "The system finds the right setting from its list.",
+    "saved": "It saves the list of seeds and their settings.",
+    "needs": "Team provides the exact list of settings and steps."
+   },
+   "stack": [
+    {
+     "layer": "server",
+     "choice": "Node.js",
+     "reason": "Node.js allows quick development of a simple API for a small team.",
+     "alternative": "Java"
+    },
+    {
+     "layer": "data",
+     "choice": "PostgreSQL",
+     "reason": "PostgreSQL is a reliable database for storing structured seed and setting data.",
+     "alternative": "Supabase"
+    },
+    {
+     "layer": "client",
+     "choice": "Progressive Web App",
+     "reason": "A web app opens instantly in the mobile browser without needing an install.",
+     "alternative": "Electron"
+    },
+    {
+     "layer": "cache",
+     "choice": "Memory Cache",
+     "reason": "Caching seed lists in memory makes the screen load instantly.",
+     "alternative": "Redis"
+    }
+   ],
+   "components": [
+    {
+     "id": "phone-app",
+     "name": "Mobile Setup App",
+     "kind": "client",
+     "purpose": "Lets farmers pick seeds on their phones."
+    },
+    {
+     "id": "api-server",
+     "name": "Setup API",
+     "kind": "server",
+     "purpose": "Sends correct scale values and steps."
+    },
+    {
+     "id": "postgres-db",
+     "name": "Postgres Database",
+     "kind": "data",
+     "purpose": "Stores seed settings and instructions."
+    },
+    {
+     "id": "auth-service",
+     "name": "User Login System",
+     "kind": "external",
+     "purpose": "Verifies which farmer is using the app."
+    },
+    {
+     "id": "machine-computer",
+     "name": "Spreader Control Box",
+     "kind": "external",
+     "purpose": "Displays the final settings on the machine."
+    }
+   ],
+   "connections": [
+    {
+     "from": "phone-app",
+     "to": "api-server",
+     "label": "Request seed info"
+    },
+    {
+     "from": "api-server",
+     "to": "phone-app",
+     "label": "Send scale value"
+    },
+    {
+     "from": "phone-app",
+     "to": "auth-service",
+     "label": "Verify user identity"
+    },
+    {
+     "from": "api-server",
+     "to": "postgres-db",
+     "label": "Query seed data"
+    }
+   ],
+   "api": [
+    {
+     "id": "get-seed-list",
+     "method": "GET",
+     "path": "/api/seeds",
+     "purpose": "List all fine seeds for quick selection"
+    },
+    {
+     "id": "get-scale-setup",
+     "method": "GET",
+     "path": "/api/seeds/:id/setup",
+     "purpose": "Fetch manual scale value and menu steps"
+    }
+   ],
+   "buildSteps": [
+    "Create seed and setup data tables",
+    "Develop backend API endpoints",
+    "Build mobile seed selection screen",
+    "Implement setup display with steps",
+    "Link seed choice to data request",
+    "Test accurate value retrieval flow"
+   ],
+   "screens": [
+    {
+     "name": "Seed Selection",
+     "purpose": "Lets the user find their specific fine seed.",
+     "parts": [
+      "Search bar",
+      "Seed list"
+     ],
+     "states": [
+      "Loading: shows a spinner.",
+      "Empty: says no seeds found.",
+      "Error: says connection failed and shows try again."
+     ],
+     "apiIds": [
+      "get-seed-list"
+     ]
+    },
+    {
+     "name": "Setup Instructions",
+     "purpose": "Shows the exact weight setting and machine menu paths.",
+     "parts": [
+      "Scale value",
+      "Step list"
+     ],
+     "states": [
+      "Loading: shows a brief spinner.",
+      "Empty: says no data for this seed.",
+      "Error: says fetch failed and offers retry."
+     ],
+     "apiIds": [
+      "get-scale-setup"
+     ]
+    }
+   ],
+   "endpoints": [
+    {
+     "apiId": "get-seed-list",
+     "input": "None",
+     "output": "JSON array of objects containing 'id', 'name', and 'category'.",
+     "rules": [
+      "Valid session required",
+      "Pays from shared memory cache to reduce database load"
+     ]
+    },
+    {
+     "apiId": "get-scale-setup",
+     "input": "URL parameter 'id' as UUID string identifying the specific seed.",
+     "output": "JSON object containing 'seedId', 'manualScaleValue' (number), and 'menuSteps' (array of strings).",
+     "rules": [
+      "Valid session required",
+      "Strictly validates that URL 'id' matches a record in the seeds table",
+      "Falls back to database query if memory cache is empty"
+     ]
+    }
+   ],
+   "models": [
+    {
+     "name": "seed",
+     "fields": []
+    },
+    {
+     "name": "seed_settings",
+     "fields": []
+    }
+   ],
+   "jobs": [],
+   "security": [
+    "Enforce HTTPS for all traffic",
+    "Encrypt database at rest",
+    "Verify bearer tokens on API calls"
+   ]
+  }
+ },
+ {
+  "seq": 58,
+  "at": 1798501783261,
+  "type": "idea.chosen",
+  "ideaId": "product-2"
+ },
+ {
+  "seq": 59,
+  "at": 1798501783261,
+  "type": "agent.started",
+  "callId": "c1",
+  "name": "Architect",
+  "ideaId": "product-2"
+ },
+ {
+  "seq": 60,
+  "at": 1798501783480,
+  "type": "agent.switched",
+  "callId": "c1",
+  "reason": "Gemini’s free limit is used up, asking Qwen"
+ },
+ {
+  "seq": 61,
+  "at": 1798501783545,
+  "type": "agent.switched",
+  "callId": "c1",
+  "reason": "Waiting for Qwen’s free limit"
+ },
+ {
+  "seq": 62,
+  "at": 1798501800870,
+  "type": "agent.finished",
+  "callId": "c1",
+  "summary": "5 components, 3 API calls",
+  "tokens": 1307,
+  "model": "Qwen 3.8"
+ },
+ {
+  "seq": 63,
+  "at": 1798501800870,
+  "type": "agent.started",
+  "callId": "c2",
+  "name": "Frontend planner",
+  "ideaId": "product-2"
+ },
+ {
+  "seq": 64,
+  "at": 1798501800871,
+  "type": "agent.started",
+  "callId": "c3",
+  "name": "Backend planner",
+  "ideaId": "product-2"
+ },
+ {
+  "seq": 65,
+  "at": 1798501801011,
+  "type": "agent.switched",
+  "callId": "c3",
+  "reason": "Gemini’s free limit is used up, asking Qwen"
+ },
+ {
+  "seq": 66,
+  "at": 1798501801021,
+  "type": "agent.switched",
+  "callId": "c2",
+  "reason": "Gemini’s free limit is used up, asking Qwen"
+ },
+ {
+  "seq": 67,
+  "at": 1798501801047,
+  "type": "agent.switched",
+  "callId": "c3",
+  "reason": "Waiting for Qwen’s free limit"
+ },
+ {
+  "seq": 68,
+  "at": 1798501801081,
+  "type": "agent.switched",
+  "callId": "c2",
+  "reason": "Waiting for Qwen’s free limit"
+ },
+ {
+  "seq": 69,
+  "at": 1798501848451,
+  "type": "agent.switched",
+  "callId": "c3",
+  "reason": "Waiting for Qwen’s free limit"
+ },
+ {
+  "seq": 70,
+  "at": 1798501849794,
+  "type": "agent.switched",
+  "callId": "c3",
+  "reason": "Waiting for Qwen’s free limit"
+ },
+ {
+  "seq": 71,
+  "at": 1798501863462,
+  "type": "agent.finished",
+  "callId": "c2",
+  "summary": "32 screens",
+  "tokens": 3662,
+  "model": "Qwen 3.8"
+ },
+ {
+  "seq": 72,
+  "at": 1798501900169,
+  "type": "agent.switched",
+  "callId": "c3",
+  "reason": "Waiting for Qwen’s free limit"
+ },
+ {
+  "seq": 73,
+  "at": 1798501915574,
+  "type": "agent.switched",
+  "callId": "c3",
+  "reason": "Waiting for Qwen’s free limit"
+ },
+ {
+  "seq": 74,
+  "at": 1798501930958,
+  "type": "agent.switched",
+  "callId": "c3",
+  "reason": "Waiting for Qwen’s free limit"
+ },
+ {
+  "seq": 75,
+  "at": 1798501948518,
+  "type": "agent.finished",
+  "callId": "c3",
+  "summary": "3 data models",
+  "tokens": 1081,
+  "model": "Qwen 3.8"
+ },
+ {
+  "seq": 76,
+  "at": 1798501948518,
+  "type": "blueprint.ready",
+  "ideaId": "product-2",
+  "blueprint": {
+   "summary": "The first version creates a simple calendar for tracking technician visits and sending SMS alerts. It serves farmers and agricultural contractors who need precise arrival times. The company must confirm their customer contact data source and SMS provider integration.",
+   "plain": {
+    "steps": [
+     "Customer picks a date for the repair",
+     "Technician marks the time they arrive",
+     "Customer receives a text with the exact time",
+     "Customer sees the status update"
+    ],
+    "see": "A simple calendar shows upcoming repair visits and current status.",
+    "behind": "The system checks the calendar and sends a text alert to the smartphone.",
+    "saved": "The system stores the appointment time, technician name, and customer details.",
+    "needs": "The company needs to provide a list of customer phone numbers."
+   },
+   "stack": [
+    {
+     "layer": "Backend",
+     "choice": "FastAPI",
+     "reason": "FastAPI offers automatic API documentation and high performance, which is suitable for a small backend.",
+     "alternative": "Django"
+    },
+    {
+     "layer": "Database",
+     "choice": "PostgreSQL",
+     "reason": "PostgreSQL provides strong data consistency for scheduling and status tracking, which prevents calendar conflicts.",
+     "alternative": "MongoDB"
+    },
+    {
+     "layer": "Frontend",
+     "choice": "Vue",
+     "reason": "Vue is lightweight and easy to learn, fitting for a simple interface with a few pages.",
+     "alternative": "React"
+    },
+    {
+     "layer": "Data Persistence",
+     "choice": "PostgreSQL",
+     "reason": "Storing data in a reliable relational database ensures that appointment times are never lost or duplicated.",
+     "alternative": "Node.js"
+    },
+    {
+     "layer": "External Service",
+     "choice": "Twilio",
+     "reason": "Twilio is a standard, reliable provider for sending SMS, which is the preferred alert method for technicians.",
+     "alternative": "Email"
+    },
+    {
+     "layer": "Server",
+     "choice": "Uvicorn",
+     "reason": "Uvicorn runs efficiently with FastAPI, simplifying deployment for a single-engineer project.",
+     "alternative": "Nginx"
+    }
+   ],
+   "components": [
+    {
+     "id": "web-client",
+     "name": "Web App",
+     "kind": "client",
+     "purpose": "For customers and technicians"
+    },
+    {
+     "id": "api-server",
+     "name": "Backend API",
+     "kind": "server",
+     "purpose": "Handles all requests"
+    },
+    {
+     "id": "postgres-db",
+     "name": "PostgreSQL",
+     "kind": "data",
+     "purpose": "Stores all information"
+    },
+    {
+     "id": "sms-gateway",
+     "name": "SMS Service",
+     "kind": "external",
+     "purpose": "Sends text alerts"
+    },
+    {
+     "id": "crm-system",
+     "name": "Customer Database",
+     "kind": "external",
+     "purpose": "Source for contact info"
+    }
+   ],
+   "connections": [
+    {
+     "from": "web-client",
+     "to": "api-server",
+     "label": "User actions"
+    },
+    {
+     "from": "api-server",
+     "to": "postgres-db",
+     "label": "SQL queries"
+    },
+    {
+     "from": "api-server",
+     "to": "sms-gateway",
+     "label": "Message texts"
+    },
+    {
+     "from": "api-server",
+     "to": "crm-system",
+     "label": "Find contacts"
+    }
+   ],
+   "api": [
+    {
+     "id": "schedule-visit",
+     "method": "POST",
+     "path": "/visits",
+     "purpose": "Create new visit"
+    },
+    {
+     "id": "get-active-visits",
+     "method": "GET",
+     "path": "/visits/active",
+     "purpose": "List upcoming visits"
+    },
+    {
+     "id": "update-status",
+     "method": "PATCH",
+     "path": "/visits/{id}/status",
+     "purpose": "Update visit status"
+    }
+   ],
+   "buildSteps": [
+    "Configure repository and app settings",
+    "Create user account tables",
+    "Create visit schedule tables",
+    "Build login and profile pages",
+    "Build visit scheduling pages",
+    "Add SMS notification logic"
+   ],
+   "screens": [
+    {
+     "name": "Incoming Repairs List",
+     "purpose": "Show customers the technicians scheduled to arrive this week.",
+     "parts": [
+      "date picker",
+      "status badges",
+      "visit summary cards",
+      "refresh button"
+     ],
+     "states": [
+      "loading: display a simple spinner while data fetches",
+      "empty: show 'No upcoming repairs' with an icon",
+      "error: show 'Could not load schedule' with a retry option"
+     ],
+     "apiIds": [
+      "get-active-visits"
+     ]
+    },
+    {
+     "name": "Book Service Request",
+     "purpose": "Let customers request a technician visit by indicating the problem and location.",
+     "parts": [
+      "equipment breakdown description",
+      "location address input",
+      "preferred arrival window",
+      "submit button"
+     ],
+     "states": [
+      "loading: display 'Submitting request...' while the API processes",
+      "error: show specific validation messages for missing information"
+     ],
+     "apiIds": [
+      "schedule-visit"
+     ]
+    },
+    {
+     "name": "Live Status Tracker",
+     "purpose": "Display the real-time track of a specific technician's journey.",
+     "parts": [
+      "visit details",
+      "current status banner",
+      "estimated arrival countdown",
+      "sms notification toggle"
+     ],
+     "states": [
+      "loading: show a progress bar as the latest status is retrieved",
+      "error: display 'Status temporarily unavailable' with a timestamp"
+     ],
+     "apiIds": [
+      "update-status",
+      "get-active-visits"
+     ]
+    },
+    {
+     "name": "Connection Setup",
+     "purpose": "Gather contact info and connect the user's phone to receive alerts.",
+     "parts": [
+      "phone number input",
+      "verification code field",
+      "select service plan",
+      "save details button"
+     ],
+     "states": [
+      "loading: display 'Connecting to SMS service' while saving",
+      "error: show 'Phone number invalid' if verification fails"
+     ],
+     "apiIds": []
+    },
+    {
+     "name": "Service History",
+     "purpose": "Allow customers to see past repairs and track total downtime.",
+     "parts": [
+      "search bar for date or technician",
+      "repair completion logs",
+      "total hours spent",
+      "download report button"
+     ],
+     "states": [
+      "loading: display 'Gathering service records' skeleton screens",
+      "empty: show 'No past service records'"
+     ],
+     "apiIds": [
+      "get-active-visits",
+      "update-status"
+     ]
+    },
+    {
+     "name": "Dashboard Overview",
+     "purpose": "Give farmers a snapshot of all active and upcoming repair commitments.",
+     "parts": [
+      "today's appointments list",
+      "average wait time stat",
+      "active alert count",
+      "quick action menu"
+     ],
+     "states": [
+      "loading: show a loading placeholder instead of data",
+      "empty: show 'No active commitments' with a book new button"
+     ],
+     "apiIds": [
+      "get-active-visits"
+     ]
+    },
+    {
+     "name": "Technician Movement",
+     "purpose": "Show technicians the best path and let them update their location.",
+     "parts": [
+      "map view of route",
+      "vehicle marker",
+      "stopover labels",
+      "refresh travel status"
+     ],
+     "states": [
+      "loading: display 'Updating route' while the map syncs",
+      "empty: show 'No route assigned' if GPS is off"
+     ],
+     "apiIds": [
+      "update-status"
+     ]
+    },
+    {
+     "name": "Edit Visit Details",
+     "purpose": "Let staff modify scheduling or add notes to an upcoming visit.",
+     "parts": [
+      "dropdown for visit type",
+      "textarea for special instructions",
+      "arrival time selector",
+      "confirm changes"
+     ],
+     "states": [
+      "loading: display 'Saving changes' overlay on the form",
+      "error: show 'Time conflict detected' if the slot is taken"
+     ],
+     "apiIds": [
+      "schedule-visit",
+      "update-status"
+     ]
+    },
+    {
+     "name": "Alert Preferences",
+     "purpose": "Let customers control when and how they receive technician updates.",
+     "parts": [
+      "sms toggle switch",
+      "notification timing slider",
+      "quiet hours setup",
+      "save settings"
+     ],
+     "states": [
+      "loading: display 'Syncing settings' while the backend updates",
+      "error: show 'Could not save preferences' if the service is down"
+     ],
+     "apiIds": [
+      "get-active-visits"
+     ]
+    },
+    {
+     "name": "On-Site Check-In",
+     "purpose": "Mark the start of service and record the final status of the repair.",
+     "parts": [
+      "current location pin",
+      "arrival confirmation button",
+      "work order notes",
+      "finish visit button"
+     ],
+     "states": [
+      "loading: display 'Processing check-in' while the time is recorded",
+      "error: show 'Connection issue occurred' if the signal is weak"
+     ],
+     "apiIds": [
+      "update-status"
+     ]
+    },
+    {
+     "name": "Home View",
+     "purpose": "Show farmers what repair help is coming to them.",
+     "parts": [
+      "upcoming visits list",
+      "active appointment details",
+      "notification dot"
+     ],
+     "states": [
+      "loading: display a simple spinner while data fetches",
+      "empty: show 'No upcoming repairs' with an icon",
+      "error: show 'Could not load schedule' with a retry option"
+     ],
+     "apiIds": [
+      "get-active-visits"
+     ]
+    },
+    {
+     "name": "Visit Details",
+     "purpose": "Show all info about one repair visit coming up.",
+     "parts": [
+      "technician name",
+      "arrival time window",
+      "machine info",
+      "watch map button"
+     ],
+     "states": [
+      "loading: show a progress bar as the latest status is retrieved",
+      "error: display 'Status temporarily unavailable' with a timestamp"
+     ],
+     "apiIds": [
+      "get-active-visits"
+     ]
+    },
+    {
+     "name": "Schedule Request",
+     "purpose": "Let farmers create a new service request.",
+     "parts": [
+      "farm name input",
+      "machine type dropdown",
+      "problem description text",
+      "submit button"
+     ],
+     "states": [
+      "loading: display 'Submitting request...' while the API processes",
+      "error: show specific validation messages for missing information"
+     ],
+     "apiIds": [
+      "schedule-visit"
+     ]
+    },
+    {
+     "name": "Status Update",
+     "purpose": "Let technicians update their progress while on the way.",
+     "parts": [
+      "current status showing",
+      "time updated field",
+      "notes field",
+      "save button"
+     ],
+     "states": [
+      "loading: display 'Saving changes' while the backend updates the record",
+      "error: show 'Could not save' if the connection drops"
+     ],
+     "apiIds": [
+      "update-status"
+     ]
+    },
+    {
+     "name": "Technician Dashboard",
+     "purpose": "Show technicians their day's schedule and route.",
+     "parts": [
+      "upcoming visits list",
+      "status of each visit",
+      "current time",
+      "navigation button"
+     ],
+     "states": [
+      "loading: show a spinner while the server responds",
+      "empty: show 'No visits scheduled' for the day",
+      "error: show 'Unable to connect' with a retry button"
+     ],
+     "apiIds": [
+      "get-active-visits",
+      "update-status",
+      "schedule-visit"
+     ]
+    },
+    {
+     "name": "Customer Calendar",
+     "purpose": "Show farmers their upcoming repair dates on a calendar.",
+     "parts": [
+      "month view",
+      "visit markers",
+      "color coded by status"
+     ],
+     "states": [
+      "loading: show a placeholder while data loads",
+      "empty: show 'No visits this month' message"
+     ],
+     "apiIds": [
+      "get-active-visits"
+     ]
+    },
+    {
+     "name": "Customer Home",
+     "purpose": "Give customers a quick view of their repair schedule.",
+     "parts": [
+      "next visit card",
+      "status timeline",
+      "upcoming month summary"
+     ],
+     "states": [
+      "loading: show skeleton screen cards",
+      "empty: show 'No upcoming repairs scheduled' text"
+     ],
+     "apiIds": [
+      "get-active-visits"
+     ]
+    },
+    {
+     "name": "Active Visit Detail",
+     "purpose": "Show real time tracking info for one specific repair visit.",
+     "parts": [
+      "technician name and avatar",
+      "live map location",
+      "estimated arrival time",
+      "status progress bar"
+     ],
+     "states": [
+      "loading: show 'Connecting to live tracker' text",
+      "error: show 'Tracking temporarily unavailable' message"
+     ],
+     "apiIds": [
+      "get-active-visits",
+      "update-status"
+     ]
+    },
+    {
+     "name": "Dashboard",
+     "purpose": "Serve as the main view for technicians to see their current and next stops.",
+     "parts": [
+      "upcoming visits list",
+      "active technician status",
+      "time of day display",
+      "refresh button"
+     ],
+     "states": [
+      "loading: display a spinner while data is fetched",
+      "empty: show a message that there are no active visits",
+      "error: display an alert that the server is unreachable"
+     ],
+     "apiIds": [
+      "get-active-visits"
+     ]
+    },
+    {
+     "name": "New Visit Creation",
+     "purpose": "Allow technicians to manually add a repair job to the system.",
+     "parts": [
+      "customer name field",
+      "machine type selector",
+      "issue description box",
+      "scheduled date picker"
+     ],
+     "states": [
+      "loading: show a brief progress indicator",
+      "error: display validation errors if required fields are missing"
+     ],
+     "apiIds": [
+      "schedule-visit"
+     ]
+    },
+    {
+     "name": "Customer Home",
+     "purpose": "Show the customer what repair help is coming and when.",
+     "parts": [
+      "next arrival card",
+      "past visits list",
+      "quick action buttons"
+     ],
+     "states": [
+      "loading: display a simple spinner",
+      "empty: show a message that no repairs are scheduled",
+      "error: show a retry button if data fails to load"
+     ],
+     "apiIds": [
+      "get-active-visits"
+     ]
+    },
+    {
+     "name": "Arrival Status",
+     "purpose": "Give a real time view of the technician's location and arrival.",
+     "parts": [
+      "technician location map",
+      "countdown timer",
+      "predicted arrival time",
+      "sms status indicator"
+     ],
+     "states": [
+      "loading: show a connecting animation",
+      "empty: show a message that no active visit is found",
+      "error: show a failure message if tracking goes offline"
+     ],
+     "apiIds": [
+      "get-active-visits"
+     ]
+    },
+    {
+     "name": "Technician View",
+     "purpose": "Show the technician the job details and allow them to update their status.",
+     "parts": [
+      "active job details",
+      "customer contact info",
+      "arrival time field",
+      "status update buttons"
+     ],
+     "states": [
+      "loading: display a syncing icon",
+      "empty: show a message that no job is assigned",
+      "error: show an alert if saving fails"
+     ],
+     "apiIds": [
+      "schedule-visit",
+      "update-status"
+     ]
+    },
+    {
+     "name": "Visit Calendar",
+     "purpose": "Show upcoming and past technician visits in a list format.",
+     "parts": [
+      "month grid",
+      "visit markers",
+      "color-coded status",
+      "navigation arrows"
+     ],
+     "states": [
+      "loading: show a loading spinner while the data fetches",
+      "empty: show a message if there are no visits for that month"
+     ],
+     "apiIds": [
+      "get-active-visits"
+     ]
+    },
+    {
+     "name": "Live Status View",
+     "purpose": "Show what repair visits are happening right now and what is coming up.",
+     "parts": [
+      "visit list with durations",
+      "filter for upcoming visits",
+      "refresh button",
+      "status summary bar"
+     ],
+     "states": [
+      "loading: show a brief spinner while the list refreshes",
+      "empty: show a message saying there are no active or upcoming repairs"
+     ],
+     "apiIds": [
+      "get-active-visits",
+      "schedule-visit",
+      "update-status"
+     ]
+    },
+    {
+     "name": "Home Dashboard",
+     "purpose": "Show the customer the state of their repair visits in one place.",
+     "parts": [
+      "next repair card",
+      "waiting time indicator",
+      "today's schedule list",
+      "status alerts"
+     ],
+     "states": [
+      "loading: display a simple spinner while fetching data",
+      "empty: show a message that no repairs are scheduled",
+      "error: show a connection failed message with a retry option"
+     ],
+     "apiIds": [
+      "get-active-visits"
+     ]
+    },
+    {
+     "name": "Create Visit",
+     "purpose": "Allow the customer to report a breakdown and book a technician visit.",
+     "parts": [
+      "machine type selector",
+      "issue description field",
+      "preferred time picker",
+      "submit button"
+     ],
+     "states": [
+      "loading: display a loading state on the submit button",
+      "error: display a message if the issue description is missing"
+     ],
+     "apiIds": [
+      "schedule-visit"
+     ]
+    },
+    {
+     "name": "Customer Dashboard",
+     "purpose": "Give the customer a clear view of where the technician is and when they will arrive.",
+     "parts": [
+      "current visit card",
+      "time until arrival text",
+      "status color indicator",
+      "refresh button"
+     ],
+     "states": [
+      "loading: display a progress bar while the current visit is being retrieved",
+      "empty: show a message that there is no active repair visit",
+      "error: display a connection error if the status cannot be fetched"
+     ],
+     "apiIds": [
+      "get-active-visits"
+     ]
+    },
+    {
+     "name": "Live Tracking Detail",
+     "purpose": "Provide real-time details about one specific repair visit and allow contact.",
+     "parts": [
+      "map area or location pin",
+      "live status text",
+      "estimated arrival time",
+      "contact technician button"
+     ],
+     "states": [
+      "loading: show a connecting indicator or map placeholder",
+      "empty: show a not found message if the visit ID is invalid",
+      "error: show a tracking unavailable message if the location is not updating"
+     ],
+     "apiIds": [
+      "get-active-visits",
+      "update-status"
+     ]
+    },
+    {
+     "name": "Main Landing View",
+     "purpose": "Act as the main dashboard for both technicians and customers to view and manage repair schedules.",
+     "parts": [
+      "current date and time",
+      "list of scheduled visits",
+      "active status summary",
+      "new request button"
+     ],
+     "states": [
+      "loading: display a simple spinner while the schedule is fetched",
+      "empty: show a message that there are no repair visits scheduled",
+      "error: show a connection error message if the server is unreachable"
+     ],
+     "apiIds": [
+      "schedule-visit",
+      "get-active-visits",
+      "update-status"
+     ]
+    },
+    {
+     "name": "Upcoming Visits List",
+     "purpose": "Display a chronological list of all scheduled repair visits.",
+     "parts": [
+      "list of visits with times",
+      "technician names",
+      "machine details",
+      "status labels"
+     ],
+     "states": [
+      "loading: display 'Loading schedule...' with a spinner",
+      "empty: display 'No upcoming visits' with a calendar icon",
+      "error: display 'Failed to load schedule' with a refresh button"
+     ],
+     "apiIds": [
+      "get-active-visits"
+     ]
+    },
+    {
+     "name": "Farmer Dashboard",
+     "purpose": "Give farmers a centralized view of all their repair schedules and live updates.",
+     "parts": [
+      "active visit status card",
+      "upcoming visit list",
+      "quick action buttons",
+      "last updated time"
+     ],
+     "states": [
+      "loading: display a skeleton loader for the dashboard content",
+      "empty: display 'No active repair requests' if there is nothing to show",
+      "error: display a red alert box if the data cannot be fetched"
+     ],
+     "apiIds": [
+      "get-active-visits",
+      "update-status",
+      "schedule-visit"
+     ]
+    }
+   ],
+   "endpoints": [
+    {
+     "apiId": "schedule-visit",
+     "input": "Customer ID, technician ID, scheduled start time, scheduled end time, location details.",
+     "output": "Visit ID, confirmation timestamp, SMS receipt number.",
+     "rules": [
+      ""
+     ]
+    },
+    {
+     "apiId": "get-active-visits",
+     "input": "Customer ID, date range.",
+     "output": "List of upcoming visits, current status, estimated arrival window.",
+     "rules": [
+      "Filters only future appointments",
+      "Checks if customer matches authenticated user"
+     ]
+    },
+    {
+     "apiId": "update-status",
+     "input": "Visit ID, technician ID, new status, ETA update if applicable.",
+     "output": "Updated visit status, last modified timestamp.",
+     "rules": [
+      "Prevents booking conflicts",
+      "Enforces valid status transitions"
+     ]
+    }
+   ],
+   "models": [
+    {
+     "name": "Visit",
+     "fields": [
+      {
+       "name": "id",
+       "type": "UUID"
+      },
+      {
+       "name": "customer_id",
+       "type": "UUID"
+      },
+      {
+       "name": "technician_id",
+       "type": "UUID"
+      },
+      {
+       "name": "status",
+       "type": "String"
+      },
+      {
+       "name": "start",
+       "type": "Datetime"
+      },
+      {
+       "name": "end",
+       "type": "Datetime"
+      }
+     ]
+    },
+    {
+     "name": "Customer",
+     "fields": [
+      {
+       "name": "id",
+       "type": "UUID"
+      },
+      {
+       "name": "phone_number",
+       "type": "String"
+      },
+      {
+       "name": "full_name",
+       "type": "String"
+      }
+     ]
+    },
+    {
+     "name": "Technician",
+     "fields": [
+      {
+       "name": "id",
+       "type": "UUID"
+      },
+      {
+       "name": "phone_number",
+       "type": "String"
+      },
+      {
+       "name": "assigned_region",
+       "type": "String"
+      }
+     ]
+    }
+   ],
+   "jobs": [
+    "Send SMS on status change",
+    "Purge old solved visit records"
+   ],
+   "security": [
+    "Restrict access via role-based auth",
+    "Encrypt phone numbers at rest",
+    "Rate limit SMS sending to prevent mass messaging",
+    "Verify customer data with CRM to avoid spoofing",
+    "Validate input types and formats on the API gateway"
+   ]
+  }
+ },
+ {
+  "seq": 77,
+  "at": 1798501949125,
+  "type": "idea.chosen",
+  "ideaId": "internal-2"
+ },
+ {
+  "seq": 78,
+  "at": 1798501949125,
+  "type": "agent.started",
+  "callId": "c4",
+  "name": "Architect",
+  "ideaId": "internal-2"
+ },
+ {
+  "seq": 79,
+  "at": 1798501949342,
+  "type": "agent.switched",
+  "callId": "c4",
+  "reason": "Gemini’s free limit is used up, asking Qwen"
+ },
+ {
+  "seq": 80,
+  "at": 1798501949373,
+  "type": "agent.switched",
+  "callId": "c4",
+  "reason": "Waiting for Qwen’s free limit"
+ },
+ {
+  "seq": 81,
+  "at": 1798501966506,
+  "type": "agent.finished",
+  "callId": "c4",
+  "summary": "5 components, 4 API calls",
+  "tokens": 1280,
+  "model": "Qwen 3.8"
+ },
+ {
+  "seq": 82,
+  "at": 1798501966506,
+  "type": "agent.started",
+  "callId": "c5",
+  "name": "Frontend planner",
+  "ideaId": "internal-2"
+ },
+ {
+  "seq": 83,
+  "at": 1798501966507,
+  "type": "agent.started",
+  "callId": "c6",
+  "name": "Backend planner",
+  "ideaId": "internal-2"
+ },
+ {
+  "seq": 84,
+  "at": 1798501966649,
+  "type": "agent.switched",
+  "callId": "c6",
+  "reason": "Gemini’s free limit is used up, asking Qwen"
+ },
+ {
+  "seq": 85,
+  "at": 1798501966654,
+  "type": "agent.switched",
+  "callId": "c5",
+  "reason": "Gemini’s free limit is used up, asking Qwen"
+ },
+ {
+  "seq": 86,
+  "at": 1798501966688,
+  "type": "agent.switched",
+  "callId": "c6",
+  "reason": "Waiting for Qwen’s free limit"
+ },
+ {
+  "seq": 87,
+  "at": 1798501966756,
+  "type": "agent.switched",
+  "callId": "c5",
+  "reason": "Waiting for Qwen’s free limit"
+ },
+ {
+  "seq": 88,
+  "at": 1798501982074,
+  "type": "agent.switched",
+  "callId": "c6",
+  "reason": "Waiting for Qwen’s free limit"
+ },
+ {
+  "seq": 89,
+  "at": 1798502011457,
+  "type": "agent.switched",
+  "callId": "c6",
+  "reason": "Waiting for Qwen’s free limit"
+ },
+ {
+  "seq": 90,
+  "at": 1798502012670,
+  "type": "agent.finished",
+  "callId": "c5",
+  "summary": "4 screens",
+  "tokens": 965,
+  "model": "Qwen 3.8"
+ },
+ {
+  "seq": 91,
+  "at": 1798502065869,
+  "type": "agent.finished",
+  "callId": "c6",
+  "summary": "2 data models",
+  "tokens": 1215,
+  "model": "Qwen 3.8"
+ },
+ {
+  "seq": 92,
+  "at": 1798502065869,
+  "type": "blueprint.ready",
+  "ideaId": "internal-2",
+  "blueprint": {
+   "summary": "This first version lets Rauch testers check if a specific fertilizer machine test has already been performed. It prevents repeated physical checks by flagging identical setups with a warning. The company must confirm which specific test parameters uniquely define a test scenario.",
+   "plain": {
+    "steps": [
+     "Pick the test type you want to run.",
+     "Enter the fertilizer and machine details.",
+     "Check the screen for a duplicate warning.",
+     "Confirm the test and save the record."
+    ],
+    "see": "A simple form with a red flag for repeats.",
+    "behind": "The computer compares your entry with past tests.",
+    "saved": "Every test setup and its result are stored.",
+    "needs": "Working internet access in the test hall."
+   },
+   "stack": [
+    {
+     "layer": "Frontend",
+     "choice": "Next.js",
+     "reason": "It handles routing and simple server logic easily without needing a separate backend setup for a small tool.",
+     "alternative": "Express.js"
+    },
+    {
+     "layer": "Backend",
+     "choice": "Next.js API Routes",
+     "reason": "Using the same codebase for both frontend and backend keeps the project structure simple for one developer.",
+     "alternative": "Django"
+    },
+    {
+     "layer": "Data Store",
+     "choice": "SQLite",
+     "reason": "Storing data in a single file makes setup and backup easy since the app runs on one local machine.",
+     "alternative": "PostgreSQL"
+    },
+    {
+     "layer": "Data Access",
+     "choice": "SQL Database",
+     "reason": "Writing direct SQL queries keeps the logic transparent and fast without adding heavy framework overhead.",
+     "alternative": "Prisma"
+    }
+   ],
+   "components": [
+    {
+     "id": "web-app",
+     "name": "Test Portal",
+     "kind": "client",
+     "purpose": "Where staff log tests and see alerts."
+    },
+    {
+     "id": "api-server",
+     "name": "Back End",
+     "kind": "server",
+     "purpose": "Handles all data requests safely."
+    },
+    {
+     "id": "db-main",
+     "name": "Main Store",
+     "kind": "data",
+     "purpose": "Keeps all test history records."
+    },
+    {
+     "id": "company-auth",
+     "name": "Staff Login System",
+     "kind": "external",
+     "purpose": "Checks if the person has access."
+    },
+    {
+     "id": "company-erp",
+     "name": "Production Planner",
+     "kind": "external",
+     "purpose": "Shows if machine is free."
+    }
+   ],
+   "connections": [
+    {
+     "from": "web-app",
+     "to": "api-server",
+     "label": "Sends login details"
+    },
+    {
+     "from": "api-server",
+     "to": "db-main",
+     "label": "Asks for test data"
+    },
+    {
+     "from": "web-app",
+     "to": "api-server",
+     "label": "Sends new test info"
+    },
+    {
+     "from": "api-server",
+     "to": "web-app",
+     "label": "Sends duplicate warnings"
+    }
+   ],
+   "api": [
+    {
+     "id": "auth.login",
+     "method": "POST",
+     "path": "/auth/login",
+     "purpose": "Verifier utilisateur"
+    },
+    {
+     "id": "tests.search",
+     "method": "POST",
+     "path": "/tests/search",
+     "purpose": "Find existing test setups"
+    },
+    {
+     "id": "tests.create",
+     "method": "POST",
+     "path": "/tests",
+     "purpose": "Save a new test record"
+    },
+    {
+     "id": "alerts.check",
+     "method": "GET",
+     "path": "/alerts",
+     "purpose": "Get current duplicate warnings"
+    }
+   ],
+   "buildSteps": [
+    "Scaffold Next.js app with TypeScript.",
+    "Set up Prisma client with SQLite database.",
+    "Build login and basic role access.",
+    "Create forms to input test parameters.",
+    "Write logic to find duplicate records.",
+    "Add simple dashboard to show alerts.",
+    "Test the full user flow locally."
+   ],
+   "screens": [
+    {
+     "name": "Login",
+     "purpose": "Authenticate the user and verify access to the test portal.",
+     "parts": [
+      "Staff ID entry",
+      "Password entry",
+      "Submit button"
+     ],
+     "states": [
+      "loading: Spinner appears, form disabled",
+      "error: Alert if credentials are invalid or system unreachable",
+      "success: Navigation to dashboard"
+     ],
+     "apiIds": [
+      "auth.login",
+      "alerts.check"
+     ]
+    },
+    {
+     "name": "New Test Entry",
+     "purpose": "Record a new fertilizer machine test and immediately verify for duplicates.",
+     "parts": [
+      "Test parameters form",
+      "Duplicate check result",
+      "Save button"
+     ],
+     "states": [
+      "loading: Progress bar during database search",
+      "empty: Blank form with helper text for required fields",
+      "error: Highlight fields with missing data or connection failures"
+     ],
+     "apiIds": [
+      "tests.search",
+      "tests.create"
+     ]
+    },
+    {
+     "name": "Duplicate Alerts",
+     "purpose": "Display flagged setups that match existing records to prevent redundant work.",
+     "parts": [
+      "Warning message",
+      "Matching historical test ID",
+      "View details button"
+     ],
+     "states": [
+      "loading: Skeleton layout for pending alert data",
+      "empty: Message confirming no duplicate tests found",
+      "error: Notification if alert service is unavailable"
+     ],
+     "apiIds": [
+      "alerts.check"
+     ]
+    },
+    {
+     "name": "Search History",
+     "purpose": "Review completed test records by specific machine or parameter.",
+     "parts": [
+      "Filter inputs",
+      "Results table",
+      "Pagination controls"
+     ],
+     "states": [
+      "loading: Table rows replaced by placeholders",
+      "empty: Indicator for no historical matches",
+      "error: Retry button for failed queries"
+     ],
+     "apiIds": [
+      "tests.search"
+     ]
+    }
+   ],
+   "endpoints": [
+    {
+     "apiId": "auth.login",
+     "input": "JSON body with 'username' (string) and 'password' (string)",
+     "output": "JSON object with 'token' (string) or Error object",
+     "rules": [
+      "Validates credentials via company-auth",
+      "Returns 401 if invalid"
+     ]
+    },
+    {
+     "apiId": "tests.search",
+     "input": "JSON body with 'machineId' (string), 'fertilizerType' (string), and 'testParameters' (object)",
+     "output": "JSON array of test records with 'id', 'date', and 'status'",
+     "rules": [
+      "Requires valid auth token",
+      "Filters db-main by matching scenario keys",
+      "Returns empty array if no matches"
+     ]
+    },
+    {
+     "apiId": "tests.create",
+     "input": "JSON body with 'machineId', 'fertilizerType', 'testParameters', and 'testerId'",
+     "output": "JSON object with 'id' and 'created' (boolean)",
+     "rules": [
+      "Requires valid auth token",
+      "Checks company-erp for machine availability",
+      "Rejects if company-erp shows machine busy",
+      "Inserts into db-main"
+     ]
+    },
+    {
+     "apiId": "alerts.check",
+     "input": "None (query params optional for scope)",
+     "output": "JSON array of alerts with 'testId', 'duplicateOf', and 'date'",
+     "rules": [
+      "Requires valid auth token",
+      "Scans db-main for recent duplicates",
+      "Returns 200 with empty array if clean"
+     ]
+    },
+    {
+     "apiId": "auth.login",
+     "input": "JSON body with 'username' (string) and 'password' (string)",
+     "output": "JSON object with 'token' (string) or Error object",
+     "rules": [
+      "Validates credentials via company-auth",
+      "Returns 401 if invalid"
+     ]
+    }
+   ],
+   "models": [
+    {
+     "name": "TestRecord",
+     "fields": [
+      {
+       "name": "id",
+       "type": "string"
+      },
+      {
+       "name": "machineId",
+       "type": "string"
+      },
+      {
+       "name": "fertilizerType",
+       "type": "string"
+      },
+      {
+       "name": "testParameters",
+       "type": "json"
+      },
+      {
+       "name": "testerId",
+       "type": "string"
+      },
+      {
+       "name": "createdAt",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "name": "MachineStatus",
+     "fields": [
+      {
+       "name": "id",
+       "type": "string"
+      },
+      {
+       "name": "machineId",
+       "type": "string"
+      },
+      {
+       "name": "status",
+       "type": "string"
+      }
+     ]
+    }
+   ],
+   "jobs": [
+    "Daily deduplication scan",
+    "Archive tests older than 1 year"
+   ],
+   "security": [
+    "Store hashes not plain passwords",
+    "Verify machine availability before creating tests",
+    "Log all search and create actions",
+    "Limit alert scanning to prevent DoS",
+    "Isolate sqlite file from web root"
+   ]
+  }
+ }
+]
