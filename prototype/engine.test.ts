@@ -53,6 +53,11 @@ test('the screens know what each agent did, also after a second try', () => {
   assert.deepEqual([run.status, run.length, run.accepted.length], ['choosing', 50, 0])
 })
 
+test('names the model only when it is the person’s own', () => {
+  const note = (extra: object) => readRun([{ type: 'run.started', company: 'A', at: 1 }, { type: 'agent.started', callId: 'c', name: 'Analyst', at: 2 }, { type: 'agent.finished', callId: 'c', summary: '3 real quotes', model: 'big-1', at: 3, ...extra }]).calls[0].note
+  assert.deepEqual([note({ own: true }), note({})], ['3 real quotes, by big-1', '3 real quotes'])
+})
+
 test('a used-up free limit is explained, with the time to wait', async (t) => {
   assert.equal(limitMessage(39_240), 'The free AI limit is used up. Try again in about 11 hours.')
   t.mock.method(globalThis, 'fetch', async () => new Response('{}', { status: 429, headers: { 'retry-after': '1200' } }))

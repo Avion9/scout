@@ -5,13 +5,16 @@ import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { createServer, type ServerResponse } from 'node:http'
 import { pathToFileURL } from 'node:url'
 import { runBlueprint, runResearch, type Idea } from './engine.ts'
-import { createAsk } from './models.ts'
+import { createAsk, readOwnModel, type OwnModel } from './models.ts'
 import { load, readAddress } from './site.ts'
 
 const here = (path: string) => new URL(path, import.meta.url)
 if (existsSync(here('../.env'))) process.loadEnvFile(here('../.env'))
 const { GEMINI_API_KEY, GROQ_API_KEY } = process.env
-const ask = createAsk(GEMINI_API_KEY, GROQ_API_KEY)
+let own: OwnModel | null = null, problem = ''
+try { own = readOwnModel(process.env) } catch (error) { problem = (error as Error).message }
+if (!own && !GEMINI_API_KEY && !GROQ_API_KEY) problem ||= 'Add an AI key to the .env file, then start Scout again.'
+const ask = createAsk(GEMINI_API_KEY, GROQ_API_KEY, own)
 
 type Event = { seq: number; at: number; type: string; [key: string]: unknown }
 interface Run { events: Event[]; listeners: Set<ServerResponse>; stop?: AbortController }
@@ -80,7 +83,7 @@ createServer(async (request, response) => {
       let body = ''
       for await (const chunk of request) if ((body += chunk).length > 40_000) return send(response, 413, { message: 'Too much text.' })
       const input = JSON.parse(body) as { company?: string; url?: string; text?: string; ideaId?: string }
-      if (!GEMINI_API_KEY && !GROQ_API_KEY) return send(response, 503, { message: 'Add GEMINI_API_KEY to the .env file, then start the prototype again.' })
+      if (problem) return send(response, 503, { message: problem })
       if (busy()) return send(response, 409, { message: 'Scout is still working on something else. Wait until it is done, or stop it.' })
       if (run) {
         const idea = run.events.find((event) => event.type === 'idea.proposed' && (event.idea as Idea).id === input.ideaId)?.idea as Idea | undefined

@@ -10,7 +10,7 @@ export function readRun(events) {
     if (e.type === 'page.read') s.pages++
     if (e.type === 'agent.started') s.calls.push({ callId: e.callId, name: e.name, attempt: e.attempt ?? 1, ideaId: e.ideaId, start: e.at - s.began })
     if (e.type === 'agent.switched' && call) call.switched = e.reason
-    if (e.type === 'agent.finished' && call) Object.assign(call, { end: e.at - s.began, note: e.summary })
+    if (e.type === 'agent.finished' && call) Object.assign(call, { end: e.at - s.began, note: e.own ? `${e.summary}, by ${e.model}` : e.summary })
     if (e.type === 'agent.failed' && call) Object.assign(call, { end: e.at - s.began, note: e.message, failed: true })
     if (e.type === 'profile.ready') Object.assign(s, { evidence: e.evidence, language: e.profile.language })
     // Runs from before the plain texts have a problem and a solution instead.

@@ -82,7 +82,7 @@
   .working .lanes { margin-top: 32px; }
   .lane { display: grid; grid-template-columns: minmax(0, 300px) 1fr; gap: 24px; align-items: center; min-height: 76px; }
   .lane b { display: block; font-weight: 600; font-size: 19px; }
-  .lane .said { display: block; line-height: 22px; font-size: 15px; color: var(--quiet); }
+  .lane .said { display: block; line-height: 22px; font-size: 15px; color: var(--quiet); overflow-wrap: anywhere; }
   .track { position: relative; height: 40px; }
   .bar { position: absolute; top: 0; height: 100%; min-width: 8px; border-radius: 10px; background: var(--done); }
   .bar.now { background: var(--ink); }
@@ -336,7 +336,7 @@ function work(replay) {
     if (replay && now >= run.length) return go(`/run/${run.id}/ideas`)
     const text = headline(run, now)
     if (title.textContent !== text) title.textContent = text
-    clock.textContent = replay ? `Replay of ${time(now)}` : `${time(now)}. ${now > 180_000 ? 'The free AI models are slow right now. You can leave this page and come back.' : 'This often takes 1 to 3 minutes.'}`
+    clock.textContent = replay ? `Replay of ${time(now)}` : `${time(now)}. ${now > 180_000 ? 'The AI models are slow right now. You can leave this page and come back.' : 'This often takes 1 to 3 minutes.'}`
     box.replaceChildren(lanes(AGENTS, run.calls.filter((c) => !c.ideaId), now, replay ? run.length : Math.max(now * 1.1, 60_000)))
   }
   if (!replay) refresh = () => { if (run.status !== 'working') swap(route) }

@@ -15,6 +15,7 @@ async function until<T>(get: () => Promise<T>, what: string): Promise<NonNullabl
   throw new Error(`Waited too long for: ${what}`)
 }
 
+const MODEL = 'm'.repeat(60)
 /* A finished run with three ideas. The first has a plan. "old" comes from before the plain texts. */
 function savedRun(old = false) {
   let at = 1_700_000_000_000
@@ -26,7 +27,7 @@ function savedRun(old = false) {
     connections: [{ from: 'web', to: 'api', label: 'request' }, { from: 'api', to: 'db', label: 'weeks' }], api: [{ id: 'a1', method: 'POST', path: '/weeks', purpose: 'p' }], buildSteps: ['1. Start'],
     screens: [{ name: 'Home', purpose: 'p', parts: ['x'], states: ['empty'], apiIds: ['a1'] }], endpoints: [{ apiId: 'a1', input: 'i', output: 'o', rules: ['r'] }], models: [{ name: 'Week', fields: [{ name: 'id', type: 'uuid' }] }], jobs: [], security: ['s'] }
   return JSON.stringify([{ type: 'run.started', company: old ? 'Older' : 'Example', url: 'https://example.com/' },
-    { type: 'agent.started', callId: 'c1', name: 'Analyst' }, { type: 'agent.finished', callId: 'c1', summary: '3 real quotes' },
+    { type: 'agent.started', callId: 'c1', name: 'Analyst' }, { type: 'agent.finished', callId: 'c1', summary: '3 real quotes', ...(old ? {} : { own: true, model: MODEL }) },
     { type: 'profile.ready', profile: { language: 'de' }, evidence: [{ id: 'e1', pageUrl: 'https://example.com/', quote: 'Zitat <b>eins</b>', ...(old ? {} : { before: 'Davor. ', after: ' Danach.', english: 'Quote one' }) }] },
     ...ideas.map((idea) => ({ type: 'idea.proposed', idea, attempt: 1 })), ...ideas.map(({ id }) => ({ type: 'idea.judged', verdict: { ideaId: id, accepted: true, reason: 'r' } })),
     { type: 'choice.ready', ideaIds: ideas.map(({ id }) => id) }, { type: 'blueprint.ready', ideaId: 'customers-1', blueprint }].map((event, i) => ({ seq: i + 1, at: at += 500, ...event })))
@@ -51,7 +52,7 @@ const skip = browserPath ? false : 'No browser found. Set CHROME_PATH to test th
 before(async () => {
   if (skip) return
   writeFileSync(join(folder, 'new-run.json'), savedRun()); writeFileSync(join(folder, 'old-run.json'), savedRun(true))
-  programs.push(spawn(process.execPath, [new URL('./server.ts', import.meta.url).pathname], { env: { ...process.env, PORT: String(PORT), RUNS_DIR: folder, GEMINI_API_KEY: 'test', GROQ_API_KEY: '' }, stdio: 'ignore' }))
+  programs.push(spawn(process.execPath, [new URL('./server.ts', import.meta.url).pathname], { env: { ...process.env, PORT: String(PORT), RUNS_DIR: folder, GEMINI_API_KEY: 'test', GROQ_API_KEY: '', AI_KEY: '', AI_MODEL: '', AI_URL: '' }, stdio: 'ignore' }))
   const browser = spawn(browserPath!, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${join(folder, 'browser')}`, '--no-first-run', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
   programs.push(browser)
   const port = await new Promise<string>((done) => { let out = ''; browser.stderr!.on('data', (chunk) => { const found = /ws:\/\/[^:]+:(\d+)/.exec(out += chunk); if (found) done(found[1]) }) })
@@ -166,5 +167,7 @@ test('nothing sticks out on a phone, and the page has no errors', { skip }, asyn
     await open(hash); await wait(300)
     assert.equal(await page('return document.documentElement.scrollWidth'), 360, hash)
   }
+  await open('#/run/new-run'); await click('How Scout chose'); await shows('dialog', `3 real quotes, by ${MODEL}`)
+  assert.deepEqual(await page('const d = document.querySelector("dialog"); return [d, ...d.querySelectorAll(".lanes, .lanes *")].filter((x) => x.clientWidth && x.scrollWidth > x.clientWidth).map((x) => x.className || x.tagName)'), [], 'the panel with a long model name')
   assert.deepEqual(errors, [])
 })
