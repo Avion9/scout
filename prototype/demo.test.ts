@@ -10,6 +10,7 @@ for (const id of ['adesso', 'rauch']) test(`every idea in the demo for ${id} has
     const plan = run.blueprints[idea.id]
     assert.ok(plan?.plain?.steps.length, idea.title)
     assert.ok(plan.components.length >= 3 && plan.screens.length && plan.endpoints.length, idea.title)
+    assert.ok(plan.models.length && plan.models.every((m: { fields: unknown[] }) => m.fields.length), `${idea.title}: the Data tab`)
     for (const quote of idea.evidenceIds) assert.ok(run.evidence.some((e: { id: string }) => e.id === quote), quote)
   }
   assert.doesNotMatch(text, /\/Users\/|@gmail|blueprint\.failed/)

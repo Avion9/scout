@@ -208,6 +208,7 @@ import { AGENTS, PLANNERS, headline, planCalls, readRun, said } from './run.js'
 const main = document.getElementById('main')
 /* The online demo is this same page with recorded searches, as plain files without a server. */
 const DEMO = 'demo' in document.documentElement.dataset, CODE = 'https://github.com/Avion9/scout', FRESH = DEMO ? 'Other company' : 'New search'
+const LOST = 'The demo couldn’t be loaded. Check your internet connection, then try again.'
 /** Everything is set as text, so nothing a website or model wrote can run as HTML. */
 function h(tag, props, ...kids) {
   const el = document.createElement(tag)
@@ -217,8 +218,13 @@ function h(tag, props, ...kids) {
 const go = (hash) => { location.hash = hash }
 const api = async (path, body) => {
   let response
-  try { response = await fetch(DEMO ? `.${path}.json` : path, body ? { method: 'POST', body: JSON.stringify(body) } : {}) } catch { throw new Error(DEMO ? 'The demo couldn’t be loaded. Check your internet connection, then try again.' : 'Scout isn’t running. Start it with npm run prototype.') }
-  if (DEMO && !response.ok) throw new Error('Not found.')
+  try { response = await fetch(DEMO ? `.${path}.json` : path, body ? { method: 'POST', body: JSON.stringify(body) } : {}) } catch { throw new Error(DEMO ? LOST : 'Scout isn’t running. Start it with npm run prototype.') }
+  if (DEMO) {
+    if (response.status === 404) throw new Error('Not found.')
+    const answer = response.ok && await response.json().catch(() => null)
+    if (!answer) throw new Error(LOST)
+    return answer
+  }
   const answer = await response.json()
   if (!response.ok) throw new Error(answer.message)
   return answer
@@ -331,10 +337,11 @@ function startDemo() {
   main.replaceChildren(h('div', { class: 'start' }, h('div', { class: 'stage' }, canvas, h('section', { class: 'question' }, h('h1', { class: 'future' }, 'Pick a company to explore'), problem, picks)),
     h('p', { class: 'recorded' }, 'Recorded searches. Nothing runs live here. ', h('a', { href: `${CODE}#run-it` }, 'Try your own company'), ' with a free key.', h('br'), 'Scout isn’t connected to these companies.')))
   const ring = orbit(canvas)
-  api('/api/runs').then((runs) => picks.append(...runs.map(({ id, company }) => {
+  const list = () => api('/api/runs').then((runs) => { problem.textContent = ''; picks.replaceChildren(...runs.map(({ id, company }) => {
     const name = () => ring.typed(company)
     return h('button', { class: 'go', onpointerenter: name, onfocus: name, onclick: () => ring.leave(() => go(`/run/${id}/play`)) }, company)
-  })), (error) => { problem.textContent = error.message })
+  })) }, () => { problem.textContent = LOST; picks.replaceChildren(h('button', { class: 'go', onclick: list }, 'Try again')) })
+  list()
 }
 async function again(text) {
   try { const { id } = await api('/api/runs', { company: D.company, url: D.url, text }); go(`/run/${id}`) } catch (error) { return error.message }

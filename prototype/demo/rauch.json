@@ -528,320 +528,34 @@
  },
  {
   "seq": 45,
-  "at": 1798501318867,
+  "at": 1798501783261,
   "type": "idea.chosen",
-  "ideaId": "customers-1"
+  "ideaId": "product-2"
  },
  {
   "seq": 46,
-  "at": 1798501318867,
+  "at": 1798501783261,
   "type": "agent.started",
   "callId": "c1",
   "name": "Architect",
-  "ideaId": "customers-1"
+  "ideaId": "product-2"
  },
  {
   "seq": 47,
-  "at": 1798501319329,
-  "type": "agent.switched",
-  "callId": "c1",
-  "reason": "Gemini’s free limit is used up, asking Qwen"
- },
- {
-  "seq": 48,
-  "at": 1798501322298,
-  "type": "agent.finished",
-  "callId": "c1",
-  "summary": "5 components, 2 API calls",
-  "tokens": 1218,
-  "model": "Qwen 3.8"
- },
- {
-  "seq": 49,
-  "at": 1798501322298,
-  "type": "agent.started",
-  "callId": "c2",
-  "name": "Frontend planner",
-  "ideaId": "customers-1"
- },
- {
-  "seq": 50,
-  "at": 1798501322299,
-  "type": "agent.started",
-  "callId": "c3",
-  "name": "Backend planner",
-  "ideaId": "customers-1"
- },
- {
-  "seq": 51,
-  "at": 1798501322426,
-  "type": "agent.switched",
-  "callId": "c2",
-  "reason": "Gemini’s free limit is used up, asking Qwen"
- },
- {
-  "seq": 52,
-  "at": 1798501322599,
-  "type": "agent.switched",
-  "callId": "c3",
-  "reason": "Gemini’s free limit is used up, asking Qwen"
- },
- {
-  "seq": 53,
-  "at": 1798501322698,
-  "type": "agent.switched",
-  "callId": "c3",
-  "reason": "Waiting for Qwen’s free limit"
- },
- {
-  "seq": 54,
-  "at": 1798501322881,
-  "type": "agent.finished",
-  "callId": "c2",
-  "summary": "2 screens",
-  "tokens": 753,
-  "model": "Qwen 3.8"
- },
- {
-  "seq": 55,
-  "at": 1798501334471,
-  "type": "agent.switched",
-  "callId": "c3",
-  "reason": "Waiting for Qwen’s free limit"
- },
- {
-  "seq": 56,
-  "at": 1798501377405,
-  "type": "agent.finished",
-  "callId": "c3",
-  "summary": "2 data models",
-  "tokens": 2021,
-  "model": "Qwen 3.8"
- },
- {
-  "seq": 57,
-  "at": 1798501377405,
-  "type": "blueprint.ready",
-  "ideaId": "customers-1",
-  "blueprint": {
-   "summary": "This first version lets farmers quickly find manual scale settings. It includes a simple mobile list and backend database. We must confirm the exact seed list and machine steps with the company.",
-   "plain": {
-    "steps": [
-     "User taps the app with their phone",
-     "They pick their fine seed from the list",
-     "The screen shows the correct number",
-     "They type the number into the machine"
-    ],
-    "see": "A clear screen shows the number to type in.",
-    "behind": "The system finds the right setting from its list.",
-    "saved": "It saves the list of seeds and their settings.",
-    "needs": "Team provides the exact list of settings and steps."
-   },
-   "stack": [
-    {
-     "layer": "server",
-     "choice": "Node.js",
-     "reason": "Node.js allows quick development of a simple API for a small team.",
-     "alternative": "Java"
-    },
-    {
-     "layer": "data",
-     "choice": "PostgreSQL",
-     "reason": "PostgreSQL is a reliable database for storing structured seed and setting data.",
-     "alternative": "Supabase"
-    },
-    {
-     "layer": "client",
-     "choice": "Progressive Web App",
-     "reason": "A web app opens instantly in the mobile browser without needing an install.",
-     "alternative": "Electron"
-    },
-    {
-     "layer": "cache",
-     "choice": "Memory Cache",
-     "reason": "Caching seed lists in memory makes the screen load instantly.",
-     "alternative": "Redis"
-    }
-   ],
-   "components": [
-    {
-     "id": "phone-app",
-     "name": "Mobile Setup App",
-     "kind": "client",
-     "purpose": "Lets farmers pick seeds on their phones."
-    },
-    {
-     "id": "api-server",
-     "name": "Setup API",
-     "kind": "server",
-     "purpose": "Sends correct scale values and steps."
-    },
-    {
-     "id": "postgres-db",
-     "name": "Postgres Database",
-     "kind": "data",
-     "purpose": "Stores seed settings and instructions."
-    },
-    {
-     "id": "auth-service",
-     "name": "User Login System",
-     "kind": "external",
-     "purpose": "Verifies which farmer is using the app."
-    },
-    {
-     "id": "machine-computer",
-     "name": "Spreader Control Box",
-     "kind": "external",
-     "purpose": "Displays the final settings on the machine."
-    }
-   ],
-   "connections": [
-    {
-     "from": "phone-app",
-     "to": "api-server",
-     "label": "Request seed info"
-    },
-    {
-     "from": "api-server",
-     "to": "phone-app",
-     "label": "Send scale value"
-    },
-    {
-     "from": "phone-app",
-     "to": "auth-service",
-     "label": "Verify user identity"
-    },
-    {
-     "from": "api-server",
-     "to": "postgres-db",
-     "label": "Query seed data"
-    }
-   ],
-   "api": [
-    {
-     "id": "get-seed-list",
-     "method": "GET",
-     "path": "/api/seeds",
-     "purpose": "List all fine seeds for quick selection"
-    },
-    {
-     "id": "get-scale-setup",
-     "method": "GET",
-     "path": "/api/seeds/:id/setup",
-     "purpose": "Fetch manual scale value and menu steps"
-    }
-   ],
-   "buildSteps": [
-    "Create seed and setup data tables",
-    "Develop backend API endpoints",
-    "Build mobile seed selection screen",
-    "Implement setup display with steps",
-    "Link seed choice to data request",
-    "Test accurate value retrieval flow"
-   ],
-   "screens": [
-    {
-     "name": "Seed Selection",
-     "purpose": "Lets the user find their specific fine seed.",
-     "parts": [
-      "Search bar",
-      "Seed list"
-     ],
-     "states": [
-      "Loading: shows a spinner.",
-      "Empty: says no seeds found.",
-      "Error: says connection failed and shows try again."
-     ],
-     "apiIds": [
-      "get-seed-list"
-     ]
-    },
-    {
-     "name": "Setup Instructions",
-     "purpose": "Shows the exact weight setting and machine menu paths.",
-     "parts": [
-      "Scale value",
-      "Step list"
-     ],
-     "states": [
-      "Loading: shows a brief spinner.",
-      "Empty: says no data for this seed.",
-      "Error: says fetch failed and offers retry."
-     ],
-     "apiIds": [
-      "get-scale-setup"
-     ]
-    }
-   ],
-   "endpoints": [
-    {
-     "apiId": "get-seed-list",
-     "input": "None",
-     "output": "JSON array of objects containing 'id', 'name', and 'category'.",
-     "rules": [
-      "Valid session required",
-      "Pays from shared memory cache to reduce database load"
-     ]
-    },
-    {
-     "apiId": "get-scale-setup",
-     "input": "URL parameter 'id' as UUID string identifying the specific seed.",
-     "output": "JSON object containing 'seedId', 'manualScaleValue' (number), and 'menuSteps' (array of strings).",
-     "rules": [
-      "Valid session required",
-      "Strictly validates that URL 'id' matches a record in the seeds table",
-      "Falls back to database query if memory cache is empty"
-     ]
-    }
-   ],
-   "models": [
-    {
-     "name": "seed",
-     "fields": []
-    },
-    {
-     "name": "seed_settings",
-     "fields": []
-    }
-   ],
-   "jobs": [],
-   "security": [
-    "Enforce HTTPS for all traffic",
-    "Encrypt database at rest",
-    "Verify bearer tokens on API calls"
-   ]
-  }
- },
- {
-  "seq": 58,
-  "at": 1798501783261,
-  "type": "idea.chosen",
-  "ideaId": "product-2"
- },
- {
-  "seq": 59,
-  "at": 1798501783261,
-  "type": "agent.started",
-  "callId": "c1",
-  "name": "Architect",
-  "ideaId": "product-2"
- },
- {
-  "seq": 60,
   "at": 1798501783480,
   "type": "agent.switched",
   "callId": "c1",
   "reason": "Gemini’s free limit is used up, asking Qwen"
  },
  {
-  "seq": 61,
+  "seq": 48,
   "at": 1798501783545,
   "type": "agent.switched",
   "callId": "c1",
   "reason": "Waiting for Qwen’s free limit"
  },
  {
-  "seq": 62,
+  "seq": 49,
   "at": 1798501800870,
   "type": "agent.finished",
   "callId": "c1",
@@ -850,7 +564,7 @@
   "model": "Qwen 3.8"
  },
  {
-  "seq": 63,
+  "seq": 50,
   "at": 1798501800870,
   "type": "agent.started",
   "callId": "c2",
@@ -858,7 +572,7 @@
   "ideaId": "product-2"
  },
  {
-  "seq": 64,
+  "seq": 51,
   "at": 1798501800871,
   "type": "agent.started",
   "callId": "c3",
@@ -866,49 +580,49 @@
   "ideaId": "product-2"
  },
  {
-  "seq": 65,
+  "seq": 52,
   "at": 1798501801011,
   "type": "agent.switched",
   "callId": "c3",
   "reason": "Gemini’s free limit is used up, asking Qwen"
  },
  {
-  "seq": 66,
+  "seq": 53,
   "at": 1798501801021,
   "type": "agent.switched",
   "callId": "c2",
   "reason": "Gemini’s free limit is used up, asking Qwen"
  },
  {
-  "seq": 67,
+  "seq": 54,
   "at": 1798501801047,
   "type": "agent.switched",
   "callId": "c3",
   "reason": "Waiting for Qwen’s free limit"
  },
  {
-  "seq": 68,
+  "seq": 55,
   "at": 1798501801081,
   "type": "agent.switched",
   "callId": "c2",
   "reason": "Waiting for Qwen’s free limit"
  },
  {
-  "seq": 69,
+  "seq": 56,
   "at": 1798501848451,
   "type": "agent.switched",
   "callId": "c3",
   "reason": "Waiting for Qwen’s free limit"
  },
  {
-  "seq": 70,
+  "seq": 57,
   "at": 1798501849794,
   "type": "agent.switched",
   "callId": "c3",
   "reason": "Waiting for Qwen’s free limit"
  },
  {
-  "seq": 71,
+  "seq": 58,
   "at": 1798501863462,
   "type": "agent.finished",
   "callId": "c2",
@@ -917,28 +631,28 @@
   "model": "Qwen 3.8"
  },
  {
-  "seq": 72,
+  "seq": 59,
   "at": 1798501900169,
   "type": "agent.switched",
   "callId": "c3",
   "reason": "Waiting for Qwen’s free limit"
  },
  {
-  "seq": 73,
+  "seq": 60,
   "at": 1798501915574,
   "type": "agent.switched",
   "callId": "c3",
   "reason": "Waiting for Qwen’s free limit"
  },
  {
-  "seq": 74,
+  "seq": 61,
   "at": 1798501930958,
   "type": "agent.switched",
   "callId": "c3",
   "reason": "Waiting for Qwen’s free limit"
  },
  {
-  "seq": 75,
+  "seq": 62,
   "at": 1798501948518,
   "type": "agent.finished",
   "callId": "c3",
@@ -947,7 +661,7 @@
   "model": "Qwen 3.8"
  },
  {
-  "seq": 76,
+  "seq": 63,
   "at": 1798501948518,
   "type": "blueprint.ready",
   "ideaId": "product-2",
@@ -1759,13 +1473,13 @@
   }
  },
  {
-  "seq": 77,
+  "seq": 64,
   "at": 1798501949125,
   "type": "idea.chosen",
   "ideaId": "internal-2"
  },
  {
-  "seq": 78,
+  "seq": 65,
   "at": 1798501949125,
   "type": "agent.started",
   "callId": "c4",
@@ -1773,21 +1487,21 @@
   "ideaId": "internal-2"
  },
  {
-  "seq": 79,
+  "seq": 66,
   "at": 1798501949342,
   "type": "agent.switched",
   "callId": "c4",
   "reason": "Gemini’s free limit is used up, asking Qwen"
  },
  {
-  "seq": 80,
+  "seq": 67,
   "at": 1798501949373,
   "type": "agent.switched",
   "callId": "c4",
   "reason": "Waiting for Qwen’s free limit"
  },
  {
-  "seq": 81,
+  "seq": 68,
   "at": 1798501966506,
   "type": "agent.finished",
   "callId": "c4",
@@ -1796,7 +1510,7 @@
   "model": "Qwen 3.8"
  },
  {
-  "seq": 82,
+  "seq": 69,
   "at": 1798501966506,
   "type": "agent.started",
   "callId": "c5",
@@ -1804,7 +1518,7 @@
   "ideaId": "internal-2"
  },
  {
-  "seq": 83,
+  "seq": 70,
   "at": 1798501966507,
   "type": "agent.started",
   "callId": "c6",
@@ -1812,49 +1526,49 @@
   "ideaId": "internal-2"
  },
  {
-  "seq": 84,
+  "seq": 71,
   "at": 1798501966649,
   "type": "agent.switched",
   "callId": "c6",
   "reason": "Gemini’s free limit is used up, asking Qwen"
  },
  {
-  "seq": 85,
+  "seq": 72,
   "at": 1798501966654,
   "type": "agent.switched",
   "callId": "c5",
   "reason": "Gemini’s free limit is used up, asking Qwen"
  },
  {
-  "seq": 86,
+  "seq": 73,
   "at": 1798501966688,
   "type": "agent.switched",
   "callId": "c6",
   "reason": "Waiting for Qwen’s free limit"
  },
  {
-  "seq": 87,
+  "seq": 74,
   "at": 1798501966756,
   "type": "agent.switched",
   "callId": "c5",
   "reason": "Waiting for Qwen’s free limit"
  },
  {
-  "seq": 88,
+  "seq": 75,
   "at": 1798501982074,
   "type": "agent.switched",
   "callId": "c6",
   "reason": "Waiting for Qwen’s free limit"
  },
  {
-  "seq": 89,
+  "seq": 76,
   "at": 1798502011457,
   "type": "agent.switched",
   "callId": "c6",
   "reason": "Waiting for Qwen’s free limit"
  },
  {
-  "seq": 90,
+  "seq": 77,
   "at": 1798502012670,
   "type": "agent.finished",
   "callId": "c5",
@@ -1863,7 +1577,7 @@
   "model": "Qwen 3.8"
  },
  {
-  "seq": 91,
+  "seq": 78,
   "at": 1798502065869,
   "type": "agent.finished",
   "callId": "c6",
@@ -1872,7 +1586,7 @@
   "model": "Qwen 3.8"
  },
  {
-  "seq": 92,
+  "seq": 79,
   "at": 1798502065869,
   "type": "blueprint.ready",
   "ideaId": "internal-2",
@@ -2186,6 +1900,371 @@
     "Log all search and create actions",
     "Limit alert scanning to prevent DoS",
     "Isolate sqlite file from web root"
+   ]
+  }
+ },
+ {
+  "seq": 80,
+  "at": 1798502544416,
+  "type": "idea.chosen",
+  "ideaId": "customers-1"
+ },
+ {
+  "seq": 81,
+  "at": 1798502544417,
+  "type": "agent.started",
+  "callId": "c1",
+  "name": "Architect",
+  "ideaId": "customers-1"
+ },
+ {
+  "seq": 82,
+  "at": 1798502544694,
+  "type": "agent.switched",
+  "callId": "c1",
+  "reason": "Gemini’s free limit is used up, asking Qwen"
+ },
+ {
+  "seq": 83,
+  "at": 1798502547728,
+  "type": "agent.finished",
+  "callId": "c1",
+  "summary": "5 components, 4 API calls",
+  "tokens": 1277,
+  "model": "Qwen 3.8"
+ },
+ {
+  "seq": 84,
+  "at": 1798502547728,
+  "type": "agent.started",
+  "callId": "c2",
+  "name": "Frontend planner",
+  "ideaId": "customers-1"
+ },
+ {
+  "seq": 85,
+  "at": 1798502547728,
+  "type": "agent.started",
+  "callId": "c3",
+  "name": "Backend planner",
+  "ideaId": "customers-1"
+ },
+ {
+  "seq": 86,
+  "at": 1798502547827,
+  "type": "agent.switched",
+  "callId": "c2",
+  "reason": "Gemini’s free limit is used up, asking Qwen"
+ },
+ {
+  "seq": 87,
+  "at": 1798502547871,
+  "type": "agent.switched",
+  "callId": "c3",
+  "reason": "Gemini’s free limit is used up, asking Qwen"
+ },
+ {
+  "seq": 88,
+  "at": 1798502549047,
+  "type": "agent.finished",
+  "callId": "c3",
+  "summary": "2 data models",
+  "tokens": 1100,
+  "model": "Qwen 3.8"
+ },
+ {
+  "seq": 89,
+  "at": 1798502549241,
+  "type": "agent.finished",
+  "callId": "c2",
+  "summary": "3 screens",
+  "tokens": 923,
+  "model": "Qwen 3.8"
+ },
+ {
+  "seq": 90,
+  "at": 1798502549241,
+  "type": "blueprint.ready",
+  "ideaId": "customers-1",
+  "blueprint": {
+   "summary": "The first version lets farmers quickly find manual scale values for fine seeds. It guides them through machine settings in simple steps. Rauch must confirm the specific seed values and machine model list.",
+   "plain": {
+    "steps": [
+     "Tap the app icon on the phone.",
+     "Pick your specific fine seed from the list.",
+     "Choose your machine model from the menu.",
+     "Read the simple steps to update settings."
+    ],
+    "see": "A list of seeds and a clear step-by-step guide.",
+    "behind": "The system looks up the right value in a database.",
+    "saved": "User feedback on correctness of the steps is stored.",
+    "needs": "Rauch must provide official seed setting values."
+   },
+   "stack": [
+    {
+     "layer": "backend_runtime",
+     "choice": "Node.js",
+     "reason": "It handles the light API load efficiently with simple setup.",
+     "alternative": "Supabase"
+    },
+    {
+     "layer": "database",
+     "choice": "PostgreSQL",
+     "reason": "It ensures data consistency for complex seed and machine relations.",
+     "alternative": "SQLite"
+    },
+    {
+     "layer": "frontend_framework",
+     "choice": "React",
+     "reason": "It allows fast development of a responsive mobile web interface.",
+     "alternative": "React Native"
+    },
+    {
+     "layer": "orm",
+     "choice": "Prisma",
+     "reason": "It provides type-safe database queries for seed configuration data.",
+     "alternative": "MongoDB"
+    },
+    {
+     "layer": "api_framework",
+     "choice": "Fastify",
+     "reason": "It offers high performance for serving small configuration payloads.",
+     "alternative": "Express"
+    }
+   ],
+   "components": [
+    {
+     "id": "app",
+     "name": "Mobile Web App",
+     "kind": "client",
+     "purpose": "Touch interface for farmers in the field."
+    },
+    {
+     "id": "api",
+     "name": "REST API",
+     "kind": "server",
+     "purpose": "Handles requests for seed configuration data."
+    },
+    {
+     "id": "db",
+     "name": "PostgreSQL",
+     "kind": "data",
+     "purpose": "Stores seed types and machine setting values."
+    },
+    {
+     "id": "inventory",
+     "name": "Rauch Product Inventory",
+     "kind": "external",
+     "purpose": "Source for official machine model lists."
+    },
+    {
+     "id": "monitor",
+     "name": "Usage Analytics Logger",
+     "kind": "external",
+     "purpose": "Tracks which seeds and models are used."
+    }
+   ],
+   "connections": [
+    {
+     "from": "app",
+     "to": "api",
+     "label": "Selects seed and machine"
+    },
+    {
+     "from": "api",
+     "to": "db",
+     "label": "Returns configuration data"
+    },
+    {
+     "from": "api",
+     "to": "inventory",
+     "label": "Asks for model list"
+    }
+   ],
+   "api": [
+    {
+     "id": "1",
+     "method": "GET",
+     "path": "/seeds",
+     "purpose": "List available fine seed types."
+    },
+    {
+     "id": "2",
+     "method": "GET",
+     "path": "/seeds/:id",
+     "purpose": "Get details for a specific seed."
+    },
+    {
+     "id": "3",
+     "method": "GET",
+     "path": "/settings/:seedId/:spreader",
+     "purpose": "Get scale value and menu steps."
+    },
+    {
+     "id": "4",
+     "method": "POST",
+     "path": "/feedback",
+     "purpose": "Send user feedback on steps."
+    }
+   ],
+   "buildSteps": [
+    "Set up seed database with core values.",
+    "Build backend API to serve seed data.",
+    "Create mobile interface for seed selection.",
+    "Display step-by-step instructions on screen.",
+    "Test with real machine menu paths.",
+    "Deploy to production environment."
+   ],
+   "screens": [
+    {
+     "name": "Seed List",
+     "purpose": "Display available fine seed types for selection.",
+     "parts": [
+      "search bar",
+      "grid of seed cards"
+     ],
+     "states": [
+      "loading: shows a spinner while data fetches",
+      "empty: says 'No seeds available yet'",
+      "error: says 'Could not load seeds, try again' with a retry button"
+     ],
+     "apiIds": [
+      "1"
+     ]
+    },
+    {
+     "name": "Seed Details & Settings",
+     "purpose": "Input the machine model and fetch the specific manual scale value and setup instructions.",
+     "parts": [
+      "seed name",
+      "machine model selector",
+      "manual scale value display",
+      "step-by-step navigation list"
+     ],
+     "states": [
+      "loading: shows a progress indicator while fetching settings",
+      "empty: says 'Select a machine model to see settings'",
+      "error: says 'Failed to load settings' with a back button"
+     ],
+     "apiIds": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "Feedback",
+     "purpose": "Collect user ratings and notes about the instruction quality.",
+     "parts": [
+      "success message",
+      "rating stars",
+      "text comment box"
+     ],
+     "states": [
+      "loading: briefly shows submitting status",
+      "empty: pre-filled form waiting for input",
+      "error: shows a toast saying 'Please try again shortly'"
+     ],
+     "apiIds": [
+      "4"
+     ]
+    }
+   ],
+   "endpoints": [
+    {
+     "apiId": "1",
+     "input": "Header Auth token. Optional query params for search term or category",
+     "output": "JSON array of seed objects. Fields include unique id, common name, code, and category",
+     "rules": [
+      "Validates JWT token",
+      "Limits cache to 5 minutes",
+      "Sanitize search input"
+     ]
+    },
+    {
+     "apiId": "2",
+     "input": "Path parameter seed id. Header Auth token",
+     "output": "JSON object with seed details. Fields include id, name, average size, growth habits",
+     "rules": [
+      "Validates JWT token",
+      "Returns ID if seed is missing",
+      "Sanitize ID input"
+     ]
+    },
+    {
+     "apiId": "3",
+     "input": "Path params seed id and machine spreader code. Header Auth token",
+     "output": "JSON object. Fields include manual scale value, step array containing action and description",
+     "rules": [
+      "Validates JWT token",
+      "Checks if machine supports spreader",
+      "Returns ID if combo not found"
+     ]
+    },
+    {
+     "apiId": "4",
+     "input": "Body containing step feedback and status. Header Auth token",
+     "output": "Text Success or ID",
+     "rules": [
+      "Validates JWT token",
+      "Sanitizes external content",
+      "Rate limite to five requests per minute"
+     ]
+    }
+   ],
+   "models": [
+    {
+     "name": "Seed",
+     "fields": [
+      {
+       "name": "id",
+       "type": "UUID"
+      },
+      {
+       "name": "name",
+       "type": "Text"
+      },
+      {
+       "name": "code",
+       "type": "Text"
+      },
+      {
+       "name": "category",
+       "type": "Text"
+      }
+     ]
+    },
+    {
+     "name": "Step",
+     "fields": [
+      {
+       "name": "id",
+       "type": "UUID"
+      },
+      {
+       "name": "manual_scale",
+       "type": "Decimal"
+      },
+      {
+       "name": "step_index",
+       "type": "Int"
+      },
+      {
+       "name": "instruction",
+       "type": "Text"
+      }
+     ]
+    }
+   ],
+   "jobs": [
+    "Synchronize Rauch inventory data hourly",
+    "Clean up old feedback records after one year"
+   ],
+   "security": [
+    "Protect endpoints with strong JWTs",
+    "Sanitize user inputs",
+    "Enforce HTTPS everywhere",
+    "Limit requests with rate limits",
+    "Store salts for passwords"
    ]
   }
  }

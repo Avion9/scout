@@ -15,6 +15,7 @@ jobs:
     # GitHub's free plan has no Pages for private repositories.
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}

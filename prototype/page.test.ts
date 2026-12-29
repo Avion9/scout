@@ -51,8 +51,10 @@ const type = (value: string) => page(`const i = document.getElementById('answer'
 
 // Serves the demo as GitHub Pages does: plain files below /scout/, and a web page for anything unknown.
 const asked: string[] = []
+let trouble: { path: string; status: number } | null = null
 const pages = createServer((request, response) => {
   asked.push(`${request.method} ${request.url}`)
+  if (trouble && request.url!.endsWith(trouble.path)) return response.writeHead(trouble.status, { 'content-type': 'text/html' }).end('<h1>Sorry</h1>')
   const path = request.url!.replace(/^\/scout\/$/, '/scout/index.html'), file = join(folder, 'demo', path.replace(/^\/scout\//, ''))
   if (!path.startsWith('/scout/') || !existsSync(file)) return response.writeHead(404, { 'content-type': 'text/html' }).end('<h1>404</h1>')
   response.writeHead(200, { 'content-type': { html: 'text/html', js: 'text/javascript', json: 'application/json' }[path.split('.').at(-1)!] ?? 'font/woff2' }).end(readFileSync(file))
@@ -204,6 +206,21 @@ test('the demo explains a link or file that does not open', { skip }, async () =
   await click('Other company'); await shows('.start', 'Rauch')
   await page('window.fetch = async () => { throw new TypeError("offline") }')
   await click('Rauch'); await shows('.told', 'The demo couldn’t be loaded. Check your internet connection, then try again.')
+})
+
+test('the demo gives a true reason and a way on when a file fails', { skip }, async (t) => {
+  t.after(() => { trouble = null })
+  const lost = 'The demo couldn’t be loaded. Check your internet connection, then try again.'
+  // 503 is a busy server. A web page with 200 is what a hotel's Wi-Fi login gives.
+  for (const status of [503, 200]) {
+    trouble = { path: '/api/runs/rauch.json', status }
+    await open('#/run/rauch/ideas', demo); await shows('.told', lost)
+    trouble = null; await click('Other company'); await shows('.start', 'Rauch')
+    await click('Rauch'); await shows('.working', 'Researcher')
+    trouble = { path: '/api/runs.json', status }
+    await open('', demo); await shows('.start', lost); assert.doesNotMatch(await text('.start'), /Not found|JSON/)
+    trouble = null; await click('Try again'); await shows('.start', 'Rauch'); assert.doesNotMatch(await text('.start'), /couldn’t be loaded|Try again/)
+  }
 })
 
 test('nothing sticks out on a phone, and the page has no errors', { skip }, async () => {
