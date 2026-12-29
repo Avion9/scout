@@ -59,9 +59,17 @@
   .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .question { position: relative; width: min(100%, 860px); padding: 0 var(--edge); display: grid; justify-items: center; text-align: center; animation: arrive .45s var(--ease); }
   .question h1 { font-size: clamp(27px, 5.4vw, 68px); line-height: 1.18; }
-  .question input { width: min(100%, 520px); height: 64px; margin-top: 28px; padding: 0 24px; border: 2px solid transparent; border-radius: 32px; background: var(--sheet); text-align: center; font-size: 21px; }
+  .field { position: relative; width: min(100%, 520px); margin-top: 28px; }
+  .question input { display: block; width: 100%; height: 64px; padding: 0 24px; border: 2px solid transparent; border-radius: 32px; background: var(--sheet); text-align: center; font-size: 21px; }
   .question input::placeholder { color: var(--quiet); opacity: 1; }
-  .question input:focus { outline: 0; border-color: var(--ink); }
+  .question input:focus { outline: 0; }
+  /* the outline draws itself from the middle, and a moon on it moves on with every letter */
+  @property --drawn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+  .field::after { content: ""; position: absolute; inset: 0; border-radius: 32px; padding: 2px; pointer-events: none; background: conic-gradient(from calc(180deg - var(--drawn) / 2), var(--ink) var(--drawn), transparent 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); transition: --drawn .7s var(--ease); }
+  .field:focus-within::after { --drawn: 360deg; }
+  .field::before { content: ""; position: absolute; z-index: 1; width: 14px; height: 14px; border-radius: 50%; pointer-events: none; background: var(--ink); box-shadow: 0 0 0 4px var(--page); opacity: 0; offset-path: inset(1px round 31px); offset-distance: calc(var(--letters, 0) * 4%); transition: offset-distance .6s var(--ease), opacity .3s; }
+  .field:focus-within::before { opacity: 1; }
+  @supports not (offset-path: inset(1px round 31px)) { .field::before { display: none; } }
   .question input:focus::placeholder { opacity: 0; }
   .question .problem { min-height: 26px; margin: 8px 0; font-weight: 600; }
   .question .moves-on { display: flex; align-items: center; gap: 24px; }
@@ -175,7 +183,7 @@
   .steps li { counter-increment: s; display: grid; grid-template-columns: 48px 1fr; font-size: 19px; line-height: 28px; padding: 8px 0; }
   .steps li::before { content: counter(s); font-weight: 600; }
 
-  @media (prefers-reduced-motion: reduce) { .question, .idea, dialog[open] { animation: none; } .stations.ready button, .rail.moves-smoothly .lit { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .field::before { display: none; } .field::after { transition: none; } .question, .idea, dialog[open] { animation: none; } .stations.ready button, .rail.moves-smoothly .lit { transition: none; } }
   ::view-transition-group(*) { animation-duration: .45s; animation-timing-function: var(--ease); }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
   @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
@@ -311,18 +319,19 @@ function start() {
   let ring, leaving = false
   function show(n, focus = true) {
     const { ask, hint, next, wrong, ...rest } = steps[n], problem = h('p', { class: 'problem', id: 'problem', role: 'alert' })
-    const input = h('input', { ...rest, id: 'answer', placeholder: hint, 'aria-labelledby': 'ask', 'aria-describedby': 'problem', oninput: () => { problem.textContent = ''; input.removeAttribute('aria-invalid'); words[n] = input.value; ring.typed(words[n] || words[0]) } })
+    const input = h('input', { ...rest, id: 'answer', placeholder: hint, 'aria-labelledby': 'ask', 'aria-describedby': 'problem', oninput: () => { problem.textContent = ''; input.removeAttribute('aria-invalid'); words[n] = input.value; typed() } }), field = h('div', { class: 'field' }, input)
+    const typed = () => { ring.typed(words[n] || words[0]); field.style.setProperty('--letters', words[n].length) }
     input.value = words[n]
-    ring.typed(words[n] || words[0])
+    typed()
     slot.replaceChildren(h('form', { class: 'question', novalidate: true, onsubmit: async (e) => {
       e.preventDefault(); if (leaving) return
-      const refuse = (message) => { problem.textContent = message; input.setAttribute('aria-invalid', 'true'); input.focus() }
+      const refuse = (message) => { problem.textContent = message; input.setAttribute('aria-invalid', 'true'); input.focus(); if (!calm()) field.animate({ translate: ['0', '-8px', '7px', '-4px', '0'] }, 350) }
       const message = wrong(input.value.trim())
       if (message) return refuse(message)
       if (n === 0) return show(1)
       leaving = true
       try { const { id } = await api('/api/runs', { company: words[0], url: words[1] }); ring.leave(() => go(`/run/${id}`)) } catch (error) { leaving = false; refuse(error.message) }
-    } }, h('h1', { class: 'future', id: 'ask' }, ask), input, problem, h('div', { class: 'moves-on' }, n > 0 && h('button', { class: 'text', type: 'button', onclick: () => show(0) }, 'Back'), h('button', { class: 'go' }, next))))
+    } }, h('h1', { class: 'future', id: 'ask' }, ask), field, problem, h('div', { class: 'moves-on' }, n > 0 && h('button', { class: 'text', type: 'button', onclick: () => show(0) }, 'Back'), h('button', { class: 'go' }, next))))
     if (focus) input.focus()
   }
   main.replaceChildren(h('div', { class: 'start' }, h('div', { class: 'stage' }, canvas, slot), past))

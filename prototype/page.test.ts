@@ -106,6 +106,26 @@ test('the placeholder shows until someone goes into the field', { skip }, async 
   await page('document.activeElement.blur()'); assert.deepEqual(await page(hint), [false, '1'])
 })
 
+test('a moon goes around the field with every letter, and a wrong answer shakes it', { skip }, async (t) => {
+  const reduced = (value: string) => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] })
+  t.after(() => reduced(''))
+  const moon = () => page(`const s = getComputedStyle(document.querySelector('.field'), '::before'); return { at: parseFloat(s.offsetDistance), seen: s.opacity === '1' && s.display !== 'none' }`) as Promise<{ at: number; seen: boolean }>
+  const drawn = () => page(`return getComputedStyle(document.querySelector('.field'), '::after').getPropertyValue('--drawn')`)
+  const shakes = () => page(`return document.querySelector('.field').getAnimations().length`)
+  await reduced('no-preference'); await open('')
+  assert.equal((await moon()).seen, false); assert.equal(await drawn(), '0deg')
+  await page(`document.getElementById('answer').focus()`)
+  await until(async () => (await moon()).seen && await drawn() === '360deg', 'the outline and the moon')
+  await type('ade'); await until(async () => (await moon()).at === 12, 'the moon after three letters')
+  await type('a'); await until(async () => (await moon()).at === 4, 'the moon back after one letter')
+  await type(''); await click('Next'); assert.equal(await shakes(), 1)
+
+  await reduced('reduce'); await open('')
+  await page(`document.getElementById('answer').focus()`)
+  assert.equal(await drawn(), '360deg', 'the outline is there at once'); assert.equal((await moon()).seen, false)
+  await click('Next'); await shows('.problem', 'Enter a company name'); assert.equal(await shakes(), 0)
+})
+
 test('one circle goes around the question, and it carries the name, then the website', { skip }, async () => {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
   // Counts the separate marks on the line from the middle of the page to the bottom, and how much is drawn in all.
