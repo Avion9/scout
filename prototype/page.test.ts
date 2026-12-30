@@ -202,7 +202,7 @@ test('the demo goes from two companies to a plan for every idea, with nothing bu
   assert.match(await text('.start'), /Recorded searches\. Nothing runs live here\./)
   assert.deepEqual(await page('return [document.querySelectorAll("input").length, ...[...document.querySelectorAll("a")].map((a) => a.href)]'), [0, 'https://github.com/Avion9/scout', 'https://github.com/Avion9/scout#run-it'])
   assert.deepEqual(await page('await document.fonts.ready; return [...document.fonts].filter((f) => f.family === "Michroma").map((f) => f.status)'), ['loaded'])
-  await click('adesso'); await until(() => page('return location.hash === "#/run/adesso/play"'), 'the replay')
+  await click('adesso'); await until(() => page('return location.hash === "#/run/adesso/play"'), 'the replay'); await shows('.working', 'Researcher')
   await click('Skip to the ideas'); await shows('.idea', 'Idea 1 of 3 for adesso')
   assert.match(await text('#top'), /Other company/)
   for (const n of [0, 1, 2]) {
@@ -214,8 +214,27 @@ test('the demo goes from two companies to a plan for every idea, with nothing bu
   for (const one of asked) assert.match(one, /^GET \/scout\/($|run\.js$|[\w-]+\.woff2$|api\/runs\.json$|api\/runs\/adesso\.json$)/)
 })
 
+test('the demo types the company letter by letter, then opens only the one that was picked', { skip }, async (t) => {
+  const reduced = (value: string) => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] })
+  t.after(() => reduced(''))
+  const field = () => page(`return [document.querySelector('.shown').textContent, document.querySelector('.field').style.getPropertyValue('--letters')]`)
+  const typed = (name: string) => until(async () => String(await field()) === `${name},${name.length}`, `${name} in the field`)
+  await reduced('no-preference'); await open('', demo); await typed('adesso')
+  assert.equal(await page(`return document.querySelector('.field').getAttribute('aria-hidden')`), 'true')
+  await page(`window.seen = []; new MutationObserver(() => seen.push(document.querySelector('.shown').textContent)).observe(document.querySelector('.shown'), { childList: true, characterData: true, subtree: true })
+    const [adesso, rauch] = document.querySelectorAll('.moves-on button'); rauch.click(); adesso.dispatchEvent(new Event('pointerenter')); adesso.click()`)
+  await until(() => page('return location.hash === "#/run/rauch/play"'), 'the replay of Rauch')
+  assert.deepEqual(await page('return seen'), ['R', 'Ra', 'Rau', 'Rauc', 'Rauch'])
+  await wait(1200); assert.equal(await page('return location.hash'), '#/run/rauch/play')
+
+  await open('', demo); await typed('adesso'); await click('Rauch'); await page('location.hash = "#/run/adesso/ideas"'); await shows('.idea', 'for adesso')
+  await wait(1200); assert.match(await page('return location.hash'), /^#\/run\/adesso\/idea/, 'someone who left stays where they went')
+
+  await reduced('reduce'); await open('', demo); await shows('.start', 'Rauch'); assert.deepEqual(await field(), ['adesso', '6'])
+})
+
 test('the back button leads from the demo’s ideas to its start', { skip }, async () => {
-  await open('', demo); await shows('.start', 'Rauch'); await click('Rauch'); await until(() => page('return location.hash === "#/run/rauch/play"'), 'the replay')
+  await open('', demo); await shows('.start', 'Rauch'); await click('Rauch'); await until(() => page('return location.hash === "#/run/rauch/play"'), 'the replay'); await shows('.working', 'Researcher')
   await click('Skip to the ideas'); await shows('.idea', 'for Rauch')
   await page('history.back()'); await until(() => page('return location.hash === "#/run/rauch/play" && !!document.querySelector(".working")'), 'the replay again')
   await page('history.back()'); await shows('h1', 'Pick a company to explore')

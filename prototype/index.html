@@ -50,7 +50,7 @@
   .paper { background: var(--thick); color: var(--ink); }
   /* a dark planet lit from one side; the orbit circles it and the glass blurs it */
   body::before { --s: clamp(520px, 66vw, 1000px); content: ""; position: fixed; z-index: -1; left: 50%; top: 52%; width: var(--s); height: var(--s); translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle calc(var(--s) * .66) at 62% 36%, var(--page) 56%, var(--rim) 100%); }
-  .question input, .lanes, .change > div, .views, .paper { -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1px var(--edge-line), inset 0 1.5px 0 var(--shine), 0 20px 50px rgb(0 0 0 / .14); }
+  .question input, .shown, .lanes, .change > div, .views, .paper { -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1px var(--edge-line), inset 0 1.5px 0 var(--shine), 0 20px 50px rgb(0 0 0 / .14); }
   dialog .lanes { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
   @media (prefers-reduced-transparency: reduce) { :root { --sheet: light-dark(#f0f0f0, #1c1c1c); --thick: var(--sheet); --bright: var(--ink); } }
   .future { font-family: Michroma, "Mona Sans", sans-serif; font-weight: 400; font-stretch: 100%; letter-spacing: -.03em; }
@@ -60,15 +60,18 @@
   .question { position: relative; width: min(100%, 860px); padding: 0 var(--edge); display: grid; justify-items: center; text-align: center; animation: arrive .45s var(--ease); }
   .question h1 { font-size: clamp(27px, 5.4vw, 68px); line-height: 1.18; }
   .field { position: relative; width: min(100%, 520px); margin-top: 28px; }
-  .question input { display: block; width: 100%; height: 64px; padding: 0 24px; border: 2px solid transparent; border-radius: 32px; background: var(--sheet); text-align: center; font-size: 21px; }
+  .question input, .shown { display: block; width: 100%; height: 64px; padding: 0 24px; border: 2px solid transparent; border-radius: 32px; background: var(--sheet); text-align: center; font-size: 21px; }
   .question input::placeholder { color: var(--quiet); opacity: 1; }
   .question input:focus { outline: 0; }
   /* the outline draws itself from the middle, and a moon on it moves on with every letter */
   @property --drawn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
   .field::after { content: ""; position: absolute; inset: 0; border-radius: 32px; padding: 2px; pointer-events: none; background: conic-gradient(from calc(180deg - var(--drawn) / 2), var(--ink) var(--drawn), transparent 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); transition: --drawn .7s var(--ease); }
-  .field:focus-within::after { --drawn: 360deg; }
+  .field:is(:focus-within, .on)::after { --drawn: 360deg; }
   .field::before { content: ""; position: absolute; z-index: 1; width: 14px; height: 14px; border-radius: 50%; pointer-events: none; background: var(--ink); box-shadow: 0 0 0 4px var(--page); opacity: 0; offset-path: inset(1px round 31px); offset-distance: calc(var(--letters, 0) * 4%); transition: offset-distance .6s var(--ease), opacity .3s; }
-  .field:focus-within::before { opacity: 1; }
+  .field:is(:focus-within, .on)::before { opacity: 1; }
+  /* the demo's field only shows what is picked */
+  .field .shown { line-height: 60px; }
+  .field:has(.shown) { cursor: default; transition: opacity .3s; } .field:has(.shown:empty) { opacity: 0; }
   @supports not (offset-path: inset(1px round 31px)) { .field::before { display: none; } }
   .question input:focus::placeholder { opacity: 0; }
   .question .problem { min-height: 26px; margin: 8px 0; font-weight: 600; }
@@ -343,12 +346,29 @@ function start() {
 }
 function startDemo() {
   const canvas = h('canvas', { 'aria-hidden': 'true' }), picks = h('div', { class: 'moves-on' }), problem = h('p', { class: 'problem', role: 'alert' })
-  main.replaceChildren(h('div', { class: 'start' }, h('div', { class: 'stage' }, canvas, h('section', { class: 'question' }, h('h1', { class: 'future' }, 'Pick a company to explore'), problem, picks)),
+  const shown = h('div', { class: 'shown' }), field = h('div', { class: 'field', 'aria-hidden': 'true' }, shown)
+  main.replaceChildren(h('div', { class: 'start' }, h('div', { class: 'stage' }, canvas, h('section', { class: 'question' }, h('h1', { class: 'future' }, 'Pick a company to explore'), field, problem, picks)),
     h('p', { class: 'recorded' }, 'Recorded searches. Nothing runs live here. ', h('a', { href: `${CODE}#run-it` }, 'Try your own company'), ' with a free key.', h('br'), 'Scout isn’t connected to these companies.')))
   const ring = orbit(canvas)
-  const list = () => api('/api/runs').then((runs) => { problem.textContent = ''; picks.replaceChildren(...runs.map(({ id, company }) => {
-    const name = () => ring.typed(company)
-    return h('button', { class: 'go', onpointerenter: name, onfocus: name, onclick: () => ring.leave(() => go(`/run/${id}/play`)) }, company)
+  let named, typing, timer, leaving = false
+  const write = (text) => { shown.textContent = text; ring.typed(text); field.classList.add('on'); field.style.setProperty('--letters', text.length) }
+  /* Types a name, and is done with the last letter. A name that is there or on its way isn't typed again. */
+  const name = (company) => {
+    if (leaving || company === named) return typing
+    named = company; clearInterval(timer)
+    return typing = new Promise((done) => {
+      if (calm()) { write(company); return done() }
+      let n = 0
+      timer = setInterval(() => { write(company.slice(0, ++n)); if (n === company.length) { clearInterval(timer); done() } }, 70)
+    })
+  }
+  const pick = async (id, company) => {
+    if (leaving) return
+    const typed = name(company); leaving = true; await typed
+    ring.leave(() => { if (shown.isConnected) go(`/run/${id}/play`) })
+  }
+  const list = () => api('/api/runs').then((runs) => { problem.textContent = ''; name(runs[0].company); picks.replaceChildren(...runs.map(({ id, company }) => {
+    return h('button', { class: 'go', onpointerenter: () => name(company), onfocus: () => name(company), onclick: () => pick(id, company) }, company)
   })) }, () => { problem.textContent = LOST; picks.replaceChildren(h('button', { class: 'go', onclick: list }, 'Try again')) })
   list()
 }
