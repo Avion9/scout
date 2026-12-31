@@ -1,5 +1,7 @@
 # Scout
 
+**[Try the online demo](https://avion9.github.io/scout/)** with two recorded searches. It needs no key and no installation.
+
 Scout takes a company's name and website, works out what the company does, and suggests software projects that could help it. Pick an idea, and Scout plans how to build it, from the screens to the database.
 
 Behind it is a team of nine AI agents. The code that coordinates them is written from scratch in TypeScript, without an agent framework.
