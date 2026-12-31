@@ -282,6 +282,7 @@ test('the demo gives a true reason and a way on when a file fails', { skip }, as
 })
 
 test('nothing sticks out on a phone, and the page has no errors', { skip }, async () => {
+  await send('Emulation.setScrollbarsHidden', { hidden: true }) // on Linux the scroll bar takes room, on phones it doesn't
   await size(360)
   for (const hash of ['', '#/run/new-run', '#/run/new-run/play', '#/run/new-run/build/customers-1', '#/run/new-run/build/customers-1/Overview']) {
     await open(hash); await wait(300)
