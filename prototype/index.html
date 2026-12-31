@@ -72,6 +72,9 @@
   /* the demo's field only shows what is picked */
   .field .shown { line-height: 60px; }
   .field:has(.shown) { cursor: default; transition: opacity .3s; } .field:has(.shown:empty) { opacity: 0; }
+  .pick { transition: transform .25s var(--ease), background-color .25s, color .25s, box-shadow .25s; }
+  .pick:not([aria-current]) { background: var(--sheet); color: var(--ink); box-shadow: inset 0 0 0 2px var(--done); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .pick:hover:not(:active) { transform: translateY(-3px); } .pick[aria-current]:hover { box-shadow: 0 10px 24px rgb(0 0 0 / .28); } }
   @supports not (offset-path: inset(1px round 31px)) { .field::before { display: none; } }
   .question input:focus::placeholder { opacity: 0; }
   .question .problem { min-height: 26px; margin: 8px 0; font-weight: 600; }
@@ -356,6 +359,7 @@ function startDemo() {
   const name = (company) => {
     if (leaving || company === named) return typing
     named = company; clearInterval(timer)
+    for (const b of picks.children) b.textContent === company ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')
     return typing = new Promise((done) => {
       if (calm()) { write(company); return done() }
       let n = 0
@@ -367,9 +371,9 @@ function startDemo() {
     const typed = name(company); leaving = true; await typed
     ring.leave(() => { if (shown.isConnected) go(`/run/${id}/play`) })
   }
-  const list = () => api('/api/runs').then((runs) => { problem.textContent = ''; name(runs[0].company); picks.replaceChildren(...runs.map(({ id, company }) => {
-    return h('button', { class: 'go', onpointerenter: () => name(company), onfocus: () => name(company), onclick: () => pick(id, company) }, company)
-  })) }, () => { problem.textContent = LOST; picks.replaceChildren(h('button', { class: 'go', onclick: list }, 'Try again')) })
+  const list = () => api('/api/runs').then((runs) => { problem.textContent = ''; picks.replaceChildren(...runs.map(({ id, company }) => {
+    return h('button', { class: 'go pick', onpointerenter: () => name(company), onfocus: () => name(company), onclick: () => pick(id, company) }, company)
+  })); name(runs[0].company) }, () => { problem.textContent = LOST; picks.replaceChildren(h('button', { class: 'go', onclick: list }, 'Try again')) })
   list()
 }
 async function again(text) {

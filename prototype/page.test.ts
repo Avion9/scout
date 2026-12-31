@@ -233,6 +233,20 @@ test('the demo types the company letter by letter, then opens only the one that 
   await reduced('reduce'); await open('', demo); await shows('.start', 'Rauch'); assert.deepEqual(await field(), ['adesso', '6'])
 })
 
+test('the demo shows which company is selected', { skip }, async () => {
+  const looks = () => page(`return [...document.querySelectorAll('.moves-on button')].map((b) => [b.textContent, b.getAttribute('aria-current')])`)
+  const fills = () => page(`return [...document.querySelectorAll('.moves-on button')].map((b) => getComputedStyle(b).backgroundColor)`)
+  await open('', demo); await shows('.start', 'Rauch'); await wait(700)
+  assert.deepEqual(await looks(), [['adesso', 'true'], ['Rauch', null]])
+  const [picked, other] = await fills(); assert.notEqual(picked, other)
+  const [x, y] = await page(`const r = document.querySelectorAll('.moves-on button')[1].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]`)
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y })
+  await until(async () => String(await looks()) === 'adesso,,Rauch,true', 'Rauch selected'); await wait(400)
+  assert.deepEqual(await fills(), [other, picked])
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 400 }); await wait(400)
+  assert.deepEqual(await fills(), [other, picked], 'it stays selected when the mouse leaves')
+})
+
 test('the back button leads from the demo’s ideas to its start', { skip }, async () => {
   await open('', demo); await shows('.start', 'Rauch'); await click('Rauch'); await until(() => page('return location.hash === "#/run/rauch/play"'), 'the replay'); await shows('.working', 'Researcher')
   await click('Skip to the ideas'); await shows('.idea', 'for Rauch')
