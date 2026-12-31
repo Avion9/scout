@@ -92,7 +92,7 @@ It works with services that accept OpenAI's request format. For Claude, the addr
 
 ## Limits
 
-Scout is a working prototype for your own computer. It isn't ready to be put online.
+Scout is a working prototype for your own computer. The online demo only replays recorded searches, because the app itself isn't ready for many users at once.
 
 - **Websites:** in a test with 40 addresses, Scout could read 29. The others refuse automated readers, need JavaScript or didn't answer. You can paste text from those websites instead.
 - **Free AI plans:** Gemini's daily limit is enough for about two searches. After that Qwen takes over, which is slower and gives weaker ideas.

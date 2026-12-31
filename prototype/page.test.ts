@@ -25,7 +25,7 @@ function savedRun(old = false) {
   const plain = { steps: ['Open the app', 'Pick weeks', 'Pay'], see: 'Two screens.', behind: 'A service.', saved: 'The weeks.', needs: 'Access to payments.' }
   const blueprint = { summary: 'The summary.', ...(old ? {} : { plain }), stack: [{ layer: 'API', choice: 'Hono', reason: 'r', alternative: 'a' }],
     components: [{ id: 'web', name: 'Web app', kind: 'client', purpose: 'p' }, { id: 'api', name: 'API', kind: 'server', purpose: 'p' }, { id: 'db', name: 'Database', kind: 'data', purpose: 'p' }],
-    connections: [{ from: 'web', to: 'api', label: 'request' }, { from: 'api', to: 'db', label: 'weeks' }], api: [{ id: 'a1', method: 'POST', path: '/weeks', purpose: 'p' }], buildSteps: ['1. Start'],
+    connections: [{ from: 'web', to: 'api', label: 'request' }, { from: 'api', to: 'db', label: 'weeks' }], api: [{ id: 'a1', method: 'POST', path: '/weeks', purpose: 'p' }], buildSteps: ['1. Start\n2. Test it\n', '3. Finish'],
     screens: [{ name: 'Home', purpose: 'p', parts: ['x'], states: ['empty'], apiIds: ['a1'] }], endpoints: [{ apiId: 'a1', input: 'i', output: 'o', rules: ['r'] }], models: [{ name: 'Week', fields: [{ name: 'id', type: 'uuid' }] }], jobs: [], security: ['s'] }
   return JSON.stringify([{ type: 'run.started', company: old ? 'Older' : 'Example', url: 'https://example.com/' },
     { type: 'agent.started', callId: 'c1', name: 'Analyst' }, { type: 'agent.finished', callId: 'c1', summary: '3 real quotes', ...(old ? {} : { own: true, model: MODEL }) },
@@ -187,6 +187,11 @@ test('a second plan says that it waits, and starts when the first is over', { sk
   assert.deepEqual(await page('return asked'), ['internal-1'])
   await page(`tell({ type: 'blueprint.failed', ideaId: 'internal-1', message: 'm' }); stream.done()`)
   await shows('.making', 'The Architect'); assert.deepEqual(await page('return asked'), ['internal-1', 'product-1'])
+})
+
+test('build steps are separate, even when the AI wrote them as one text', { skip }, async () => {
+  await open('#/run/new-run/build/customers-1/Build steps'); await shows('.build', 'Finish')
+  assert.deepEqual(await page(`return [...document.querySelectorAll('.steps li')].map((li) => li.textContent)`), ['Start', 'Test it', 'Finish'])
 })
 
 test('runs from before the plain texts still open', { skip }, async () => {

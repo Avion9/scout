@@ -537,7 +537,7 @@ function blueprint(B) {
       ...(B.jobs.length ? [['In the background', null, list(B.jobs)]] : []), ['Security', null, list(B.security)]]),
     Data: () => rows(B.models.map((m) => [m.name, null, list(m.fields.map((f) => `${f.name}, ${f.type}`))])),
     'Tech stack': () => rows(B.stack.map((s) => [s.choice, s.layer, [h('p', {}, s.reason), h('p', { class: 'quiet' }, `Alternative: ${s.alternative}`)]])),
-    'Build steps': () => h('ol', { class: 'steps' }, B.buildSteps.map((s) => h('li', {}, h('span', {}, s.replace(/^(step )?\d+[.:)]\s*/i, ''))))),
+    'Build steps': () => h('ol', { class: 'steps' }, B.buildSteps.flatMap((s) => s.split('\n').filter((line) => line.trim())).map((s) => h('li', {}, h('span', {}, s.replace(/^(step )?\d+[.:)]\s*/i, ''))))),
   }
   return tabs
 }
